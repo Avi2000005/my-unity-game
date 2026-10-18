@@ -69,8 +69,7 @@ namespace Echoes.Painterly
     		{
     			return false;
     		}
-    		bool flag = false;
-    		Keyboard current = Keyboard.current;
+    		    		Keyboard current = Keyboard.current;
         if (current == null || !current.sKey.wasPressedThisFrame)
     		{
     			return false;

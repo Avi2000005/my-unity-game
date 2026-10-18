@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
-
+
+
 using Object = UnityEngine.Object;
 // Global namespace, UnityEngine only, so run_script can compile and run it
 // independently of the project assembly.
@@ -287,7 +288,7 @@ public static class WhereIs
                 if (y < 0.12f) { row.Append('.'); continue; }
 
                 int dm = Mathf.RoundToInt(y * 10f);
-                row.Append(dm > 9 ? '+' : dm.ToString());
+                row.Append(dm > 9 ? "+" : dm.ToString());
             }
             sb.AppendLine("  " + row);
         }

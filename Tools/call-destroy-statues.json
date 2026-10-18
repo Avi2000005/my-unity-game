@@ -1,0 +1,7 @@
+{
+  "tool": "eval",
+  "args": {
+    "code": "var sb = new System.Text.StringBuilder();\nvar ari = UnityEngine.GameObject.Find(\"Ari\");\nvar mono = UnityEngine.GameObject.Find(\"Mono\");\nvar smrs = UnityEngine.Object.FindObjectsByType<UnityEngine.SkinnedMeshRenderer>(UnityEngine.FindObjectsSortMode.None);\nint destroyed = 0;\nforeach (var smr in smrs) {\n    if (smr.transform.root.gameObject == ari || smr.transform.root.gameObject == mono) continue;\n    sb.AppendLine($\"Found extra SMR root: '{smr.transform.root.name}', obj: '{smr.gameObject.name}'\");\n    UnityEngine.Object.DestroyImmediate(smr.transform.root.gameObject);\n    destroyed++;\n}\nUnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());\nUnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();\nsb.AppendLine($\"Destroyed {destroyed} extra character/statue rigs.\");\nreturn sb.ToString();",
+    "timeout": 15000
+  }
+}

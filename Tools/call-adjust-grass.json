@@ -1,0 +1,7 @@
+{
+  "tool": "eval",
+  "args": {
+    "code": "var foliage = UnityEngine.GameObject.Find(\"Grass_Foliage\");\nif (foliage == null) return \"Grass_Foliage not found\";\nint count = 0;\nfor (int i = 0; i < foliage.transform.childCount; i++) {\n    var child = foliage.transform.GetChild(i);\n    string name = child.name;\n    float sx = child.localScale.x;\n    float sz = child.localScale.z;\n    // Adjust scale so height reaches Ari's knees (~0.30m - 0.38m)\n    if (name.Contains(\"Common_Tall\")) {\n        child.localScale = new UnityEngine.Vector3(0.35f, 0.18f, 0.35f);\n    } else if (name.Contains(\"Wispy_Tall\")) {\n        child.localScale = new UnityEngine.Vector3(0.35f, 0.20f, 0.35f);\n    } else if (name.Contains(\"Common_Short\")) {\n        child.localScale = new UnityEngine.Vector3(0.38f, 0.24f, 0.38f);\n    } else if (name.Contains(\"Wispy_Short\")) {\n        child.localScale = new UnityEngine.Vector3(0.40f, 0.28f, 0.40f);\n    } else {\n        child.localScale = new UnityEngine.Vector3(sx * 0.25f, child.localScale.y * 0.22f, sz * 0.25f);\n    }\n    count++;\n}\nUnityEditor.EditorUtility.SetDirty(foliage);\nUnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());\nUnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();\nreturn $\"Adjusted {count} grass objects in Level2 and saved scene\";",
+    "timeout": 15000
+  }
+}

@@ -1,0 +1,239 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Echoes.Painterly.Level2
+{
+    [AddComponentMenu("Echoes/Level 2/Blue Brush Shooter")]
+    public class BlueBrushShooter : MonoBehaviour
+    {
+        [Header("Configuration")]
+        [SerializeField] private Level2Config config;
+        [SerializeField] private Transform launchPoint;
+
+        public static BlueBrushShooter Instance { get; private set; }
+
+        public bool CanShoot => _cooldownTimer <= 0f && !IsFrozen;
+        public bool IsFrozen { get; set; }
+        public float CooldownFraction => Mathf.Clamp01(_cooldownTimer / (config != null ? config.splashCooldown : 0.35f));
+
+        public static event System.Action OnShotFired;
+        public static event System.Action<bool> OnHitRegistered; // isKill
+
+        private float _cooldownTimer;
+        private Camera _mainCamera;
+        private Texture2D _pixelTex;
+
+        // Hit marker visual
+        private float _hitMarkerTimer;
+
+        private void Awake()
+        {
+            Instance = this;
+            if (config == null) config = Level2Config.Instance;
+            _mainCamera = Camera.main;
+
+            if (launchPoint == null)
+            {
+                // Attach to hand or upper chest
+                Transform hand = transform.Find("mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm/mixamorig:RightForeArm/mixamorig:RightHand");
+                launchPoint = hand != null ? hand : transform;
+            }
+        }
+
+        private void OnEnable()
+        {
+            BlueSplashProjectile.OnAnySplashHit += HandleSplashHit;
+        }
+
+        private void OnDisable()
+        {
+            BlueSplashProjectile.OnAnySplashHit -= HandleSplashHit;
+        }
+
+        private void Update()
+        {
+            if (_cooldownTimer > 0f)
+            {
+                _cooldownTimer -= Time.deltaTime;
+            }
+
+            if (_hitMarkerTimer > 0f)
+            {
+                _hitMarkerTimer -= Time.deltaTime;
+            }
+
+            if (IsFrozen) return;
+
+            // Attack on Left Click or Gamepad West
+            bool shootPressed = false;
+            Mouse mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame) shootPressed = true;
+            Gamepad gp = Gamepad.current;
+            if (gp != null && gp.buttonWest.wasPressedThisFrame) shootPressed = true;
+
+            // Suppress attack if clicking UI / paused
+            if (Cursor.lockState != CursorLockMode.Locked && !shootPressed) return;
+
+            if (shootPressed && CanShoot)
+            {
+                Shoot();
+            }
+        }
+
+        public void Shoot()
+        {
+            if (config == null) config = Level2Config.Instance;
+            _cooldownTimer = config.splashCooldown;
+
+            Vector3 spawnPos = launchPoint != null ? launchPoint.position : transform.position + Vector3.up * 1.2f;
+            Vector3 aimDir = GetAimDirection(spawnPos);
+
+            // Play attack animation on Ari
+            AriAnim.PlaySwing();
+
+            // Create projectile
+            GameObject projObj = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            projObj.name = "BlueSplash";
+            projObj.transform.position = spawnPos;
+            projObj.transform.localScale = Vector3.one * 0.45f;
+
+            // Remove default collider so it doesn't push physics
+            Collider c = projObj.GetComponent<Collider>();
+            if (c != null) Destroy(c);
+
+            // Give it vibrant blue paint material
+            Renderer rend = projObj.GetComponent<Renderer>();
+            if (rend != null)
+            {
+                Shader s = Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/Unlit");
+                if (s != null)
+                {
+                    Material mat = new Material(s);
+                    mat.color = new Color(0.15f, 0.65f, 1.0f, 0.95f);
+                    rend.material = mat;
+                }
+            }
+
+            BlueSplashProjectile proj = projObj.AddComponent<BlueSplashProjectile>();
+            proj.Initialize(aimDir, config.splashSpeed, config.splashRange, config.splashDamage);
+
+            OnShotFired?.Invoke();
+        }
+
+        private Vector3 GetAimDirection(Vector3 origin)
+        {
+            if (_mainCamera == null) _mainCamera = Camera.main;
+            if (_mainCamera == null) return transform.forward;
+
+            // Screen center raycast (BGMI / Free Fire crosshair aim)
+            Ray ray = _mainCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            Vector3 targetPoint;
+
+            if (Physics.Raycast(ray, out RaycastHit hit, config.splashRange * 1.5f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                targetPoint = hit.point;
+            }
+            else
+            {
+                targetPoint = ray.origin + ray.direction * (config.splashRange * 1.2f);
+            }
+
+            Vector3 toTarget = (targetPoint - origin).normalized;
+
+            // Faint Aim-Assist toward flying bats or enemies
+            toTarget = ApplyAimAssist(origin, toTarget);
+
+            // Ensure vertical pitch is permitted up to 65 degrees
+            return toTarget;
+        }
+
+        private Vector3 ApplyAimAssist(Vector3 origin, Vector3 initialDir)
+        {
+            // Find enemies in front cone
+            SmudgeBatAI[] bats = Object.FindObjectsByType<SmudgeBatAI>(FindObjectsSortMode.None);
+            float bestAngle = config.aimAssistConeAngle;
+            Vector3 bestDir = initialDir;
+
+            foreach (var bat in bats)
+            {
+                if (bat == null || bat.IsDead) continue;
+                Vector3 toBat = (bat.transform.position - origin).normalized;
+                float angle = Vector3.Angle(initialDir, toBat);
+                float dist = Vector3.Distance(origin, bat.transform.position);
+
+                if (angle < bestAngle && dist <= config.splashRange)
+                {
+                    bestAngle = angle;
+                    // Blend 60% towards the bat
+                    bestDir = Vector3.Slerp(initialDir, toBat, 0.65f);
+                }
+            }
+
+            return bestDir;
+        }
+
+        private void HandleSplashHit(Vector3 point, bool isEnemy)
+        {
+            if (isEnemy)
+            {
+                _hitMarkerTimer = 0.22f;
+                OnHitRegistered?.Invoke(false);
+            }
+        }
+
+        private void OnGUI()
+        {
+            if (IsFrozen) return;
+
+            // Draw Crosshair Reticle & Hitmarker (BGMI style)
+            DrawReticle();
+        }
+
+        private void DrawReticle()
+        {
+            if (_pixelTex == null)
+            {
+                _pixelTex = new Texture2D(1, 1);
+                _pixelTex.SetPixel(0, 0, Color.white);
+                _pixelTex.Apply();
+            }
+
+            float cx = Screen.width * 0.5f;
+            float cy = Screen.height * 0.5f;
+
+            Color prev = GUI.color;
+
+            // Center dot
+            GUI.color = new Color(0.35f, 0.85f, 1f, 0.85f);
+            GUI.DrawTexture(new Rect(cx - 2f, cy - 2f, 4f, 4f), _pixelTex);
+
+            // Crosshair lines
+            float gap = 7f;
+            float length = 9f;
+            float thickness = 1.8f;
+
+            GUI.color = new Color(1f, 1f, 1f, 0.75f);
+            // Left
+            GUI.DrawTexture(new Rect(cx - gap - length, cy - thickness * 0.5f, length, thickness), _pixelTex);
+            // Right
+            GUI.DrawTexture(new Rect(cx + gap, cy - thickness * 0.5f, length, thickness), _pixelTex);
+            // Top
+            GUI.DrawTexture(new Rect(cx - thickness * 0.5f, cy - gap - length, thickness, length), _pixelTex);
+            // Bottom
+            GUI.DrawTexture(new Rect(cx - thickness * 0.5f, cy + gap, thickness, length), _pixelTex);
+
+            // Hit Marker (X on crosshair when hit registered)
+            if (_hitMarkerTimer > 0f)
+            {
+                GUI.color = new Color(1f, 0.25f, 0.25f, 0.95f);
+                float xSize = 8f;
+                GUI.DrawTexture(new Rect(cx - xSize, cy - xSize, 4f, 4f), _pixelTex);
+                GUI.DrawTexture(new Rect(cx + xSize - 4f, cy - xSize, 4f, 4f), _pixelTex);
+                GUI.DrawTexture(new Rect(cx - xSize, cy + xSize - 4f, 4f, 4f), _pixelTex);
+                GUI.DrawTexture(new Rect(cx + xSize - 4f, cy + xSize - 4f, 4f, 4f), _pixelTex);
+            }
+
+            GUI.color = prev;
+        }
+    }
+}

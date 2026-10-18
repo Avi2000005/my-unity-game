@@ -1,0 +1,6 @@
+{
+  "tool": "screenshot",
+  "args": {
+    "camera": "Scene"
+  }
+}

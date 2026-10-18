@@ -1,0 +1,7 @@
+{
+  "tool": "eval",
+  "args": {
+    "code": "return UnityEngine.SceneManagement.SceneManager.GetActiveScene().path;",
+    "timeout": 10000
+  }
+}

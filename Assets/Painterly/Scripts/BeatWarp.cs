@@ -1,7 +1,9 @@
+#pragma warning disable CS0414
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-
+
+
 using UnityEngine.InputSystem;
     using Object = UnityEngine.Object;
 namespace Echoes.Painterly

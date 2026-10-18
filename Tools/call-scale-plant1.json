@@ -1,0 +1,7 @@
+{
+  "tool": "eval",
+  "args": {
+    "code": "var ferns = UnityEngine.GameObject.Find(\"Ferns_Plants\");\nif (ferns != null) {\n    for (int i = 0; i < ferns.transform.childCount; i++) {\n        var child = ferns.transform.GetChild(i);\n        if (child.name.Contains(\"Plant_1\")) {\n            child.localScale = new UnityEngine.Vector3(0.55f, 0.45f, 0.55f);\n        }\n    }\n}\nUnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());\nUnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();\nreturn \"Plant_1 scaled and scene saved\";",
+    "timeout": 15000
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "tool": "run_script",
+  "args": {
+    "file": "Assets/Painterly/Editor/MonoGroundCheck.cs",
+    "entryPoint": "Echoes.Painterly.EditorTools.MonoGroundCheck.Check"
+  }
+}

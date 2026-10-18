@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d17bbd7b2b86033439a215a7616ce478, type: 3}
+  m_Name: Level2Config
+  m_EditorClassIdentifier: Assembly-CSharp::Echoes.Painterly.Level2.Level2Config
+  splashSpeed: 18
+  splashRange: 12
+  splashDamage: 10
+  splashCooldown: 0.55
+  maxAimUpAngle: 65
+  maxAimDownAngle: 45
+  aimAssistConeAngle: 20
+  ariMaxHealth: 100
+  ariInvulnerabilityDuration: 0.5
+  crawlerMaxHealth: 30
+  crawlerSurroundDistance: 3.5
+  crawlerTelegraphSeconds: 0.8
+  crawlerDashSpeed: 12
+  crawlerDashDistance: 6
+  crawlerDashDamage: 10
+  crawlerDashCooldown: 2.5
+  batMaxHealth: 20
+  batDiveDamage: 8
+  batScreechSeconds: 1
+  batShadowLockDelay: 0.5
+  batRecoverVulnerableSeconds: 1.5
+  batOrbitMinHeight: 4
+  batOrbitMaxHeight: 7
+  batDiveSpeed: 16
+  batClimbSpeed: 9
+  batOrbitSpeed: 2.5
+  minBetweenDives: 1.5
+  batMissCooldown: 3
+  batWaveSizes: 030000000400000005000000i
+  batWaveBreakSeconds: 3
+  startClearingPos: {x: 0, y: 0, z: 0}
+  ambush1Pos: {x: 0, y: 0, z: 150}
+  ambush2Pos: {x: 60, y: 0, z: 350}
+  paintingRuinsPos: {x: -50, y: 0, z: 530}
+  mangoGrovePos: {x: 30, y: 0, z: 780}
+  desaturationTransitionSeconds: 3
+  gardenerBreatheCycle: 4
+  gardenerBreatheScale: 0.025
+  canSwayAngle: 4
+  leavesSwaySpeed: 1.4
+  fireflyDriftSpeed: 0.8
+  parallaxFactor: 0.08
+  worldRestoreDuration: 6
+  frozenWorldColor: {r: 0.72, g: 0.82, b: 0.95, a: 1}
+  restoredWorldColor: {r: 0.35, g: 0.88, b: 0.45, a: 1}

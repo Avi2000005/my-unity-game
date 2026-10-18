@@ -1,3 +1,4 @@
+#pragma warning disable CS0414
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -14,10 +15,10 @@ namespace Echoes.Painterly
 
         [Header("Words")]
         [SerializeField]
-        private string promptWithFragment = "[E] Restore Fountain with Blue Fragment";
+        private string promptWithFragment = "Press E to set fragment in fountain";
 
         [SerializeField]
-        private string promptWithout = "[E] The basin is dry and grey. Find the Blue Fragment near the wall!";
+        private string promptWithout = "The basin is dry. Find the fragment near the wall first!";
 
         [SerializeField]
         private string fixLineId = "beat7.fix";
@@ -60,7 +61,7 @@ namespace Echoes.Painterly
                 {
                     return promptWithout;
                 }
-                return promptWithFragment;
+                return "Press E to set fragment in fountain";
             }
         }
 
@@ -109,7 +110,7 @@ namespace Echoes.Painterly
 
             if (!AriHudOverlay.CarryingFragment)
             {
-                BeatPrompt.Show("The fountain needs the Blue Fragment from the wall!", 3f);
+                BeatPrompt.Show("The fountain needs the Red Fragment from the wall!", 3f);
                 return;
             }
 
@@ -124,7 +125,7 @@ namespace Echoes.Painterly
 
             if (mono != null)
             {
-                mono.SayDirect("The water has returned to the fountain! The vibrant blue color is restored! You did it, Ari!");
+                mono.SayDirect("The water has returned to the fountain! The vibrant color is restored! You did it, Ari!");
             }
             BeatPrompt.Show("LEVEL 1 COMPLETE! The village fountain has regained its color!", 6f);
 
@@ -132,7 +133,7 @@ namespace Echoes.Painterly
 
             if (log)
             {
-                Debug.Log("[Echoes] Fountain restored with Blue Fragment! Restoring village colors...");
+                Debug.Log("[Echoes] Fountain restored with Red Fragment! Restoring village colors...");
             }
         }
 

@@ -1,0 +1,7 @@
+{
+  "tool": "eval",
+  "args": {
+    "code": "var sb = new System.Text.StringBuilder();\nvar ari = UnityEngine.GameObject.Find(\"Ari\");\nUnityEngine.Vector3 p = ari != null ? ari.transform.position : UnityEngine.Vector3.zero;\nvar allGos = UnityEngine.Object.FindObjectsByType<UnityEngine.GameObject>(UnityEngine.FindObjectsSortMode.None);\nforeach (var go in allGos) {\n    if (go == ari || go.transform.IsChildOf(ari.transform)) continue;\n    if (UnityEngine.Vector3.Distance(go.transform.position, p) < 12f) {\n        var rends = go.GetComponentsInChildren<UnityEngine.Renderer>();\n        if (rends.Length > 0 && go.transform.parent != null && !go.name.Contains(\"Rock\") && !go.name.Contains(\"Pebble\")) {\n            sb.AppendLine($\"Near Ari: '{go.name}' path='{UnityEditor.AnimationUtility.CalculateTransformPath(go.transform, null)}' pos={go.transform.position}\");\n        }\n    }\n}\nreturn sb.ToString();",
+    "timeout": 15000
+  }
+}

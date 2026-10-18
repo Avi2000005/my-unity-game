@@ -1,0 +1,9 @@
+{
+  "tool": "run_tests",
+  "args": {
+    "testMode": "EditMode",
+    "testNames": [
+      "Echoes.Painterly.Editor.Tests.BubbleGameCoreTests"
+    ]
+  }
+}

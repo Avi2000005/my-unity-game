@@ -1,0 +1,1893 @@
+﻿{
+  "sceneName": "Level3",
+  "scenePath": "Assets/Scenes/Level3.unity",
+  "isDirty": false,
+  "isActive": true,
+  "roots": [
+    {
+      "name": "Sun_DirectionalLight",
+      "instanceId": 31885837267079,
+      "hierarchyPath": "/Sun_DirectionalLight",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "Light",
+        "UniversalAdditionalLightData"
+      ],
+      "children": []
+    },
+    {
+      "name": "Main Camera",
+      "instanceId": 23089744244875,
+      "hierarchyPath": "/Main Camera",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "Camera",
+        "AudioListener",
+        "AriFollowCamera"
+      ],
+      "children": []
+    },
+    {
+      "name": "Ari",
+      "instanceId": 18691697733821,
+      "hierarchyPath": "/Ari",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "CharacterController",
+        "CapsuleCollider",
+        "Animator",
+        "AriMover",
+        "HealthSystem",
+        "BlueBrushShooter",
+        "AriInteract"
+      ],
+      "children": [
+        {
+          "name": "Model",
+          "instanceId": 14293651223307,
+          "hierarchyPath": "/Ari/Model",
+          "activeSelf": true,
+          "components": [
+            "Transform"
+          ],
+          "children": [
+            {
+              "name": "Armature",
+              "instanceId": 12094627967749,
+              "hierarchyPath": "/Ari/Model/Armature",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": [
+                {
+                  "name": "Hips",
+                  "instanceId": 91259465167124,
+                  "hierarchyPath": "/Ari/Model/Armature/Hips",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform"
+                  ],
+                  "children": [
+                    {
+                      "name": "LeftUpLeg",
+                      "instanceId": 23089744244997,
+                      "hierarchyPath": "/Ari/Model/Armature/Hips/LeftUpLeg",
+                      "activeSelf": true,
+                      "components": [
+                        "Transform"
+                      ],
+                      "children": [
+                        {
+                          "name": "LeftLeg",
+                          "instanceId": 12094627967753,
+                          "hierarchyPath": "/Ari/Model/Armature/Hips/LeftUpLeg/LeftLeg",
+                          "activeSelf": true,
+                          "components": [
+                            "Transform"
+                          ],
+                          "children": [
+                            {
+                              "name": "LeftFoot",
+                              "instanceId": 9895604712333,
+                              "hierarchyPath": "/Ari/Model/Armature/Hips/LeftUpLeg/LeftLeg/LeftFoot",
+                              "activeSelf": true,
+                              "components": [
+                                "Transform"
+                              ],
+                              "children": [
+                                {
+                                  "name": "LeftToeBase",
+                                  "instanceId": 14293651223312,
+                                  "hierarchyPath": "/Ari/Model/Armature/Hips/LeftUpLeg/LeftLeg/LeftFoot/LeftToeBase",
+                                  "activeSelf": true,
+                                  "components": [
+                                    "Transform"
+                                  ],
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "RightUpLeg",
+                      "instanceId": 9895604712307,
+                      "hierarchyPath": "/Ari/Model/Armature/Hips/RightUpLeg",
+                      "activeSelf": true,
+                      "components": [
+                        "Transform"
+                      ],
+                      "children": [
+                        {
+                          "name": "RightLeg",
+                          "instanceId": 9895604712309,
+                          "hierarchyPath": "/Ari/Model/Armature/Hips/RightUpLeg/RightLeg",
+                          "activeSelf": true,
+                          "components": [
+                            "Transform"
+                          ],
+                          "children": [
+                            {
+                              "name": "RightFoot",
+                              "instanceId": 9895604712303,
+                              "hierarchyPath": "/Ari/Model/Armature/Hips/RightUpLeg/RightLeg/RightFoot",
+                              "activeSelf": true,
+                              "components": [
+                                "Transform"
+                              ],
+                              "children": [
+                                {
+                                  "name": "RightToeBase",
+                                  "instanceId": 12094627967751,
+                                  "hierarchyPath": "/Ari/Model/Armature/Hips/RightUpLeg/RightLeg/RightFoot/RightToeBase",
+                                  "activeSelf": true,
+                                  "components": [
+                                    "Transform"
+                                  ],
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Spine02",
+                      "instanceId": 12094627967743,
+                      "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02",
+                      "activeSelf": true,
+                      "components": [
+                        "Transform"
+                      ],
+                      "children": [
+                        {
+                          "name": "Spine01",
+                          "instanceId": 12094627967746,
+                          "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01",
+                          "activeSelf": true,
+                          "components": [
+                            "Transform"
+                          ],
+                          "children": [
+                            {
+                              "name": "Spine",
+                              "instanceId": 12094627967878,
+                              "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine",
+                              "activeSelf": true,
+                              "components": [
+                                "Transform"
+                              ],
+                              "children": [
+                                {
+                                  "name": "LeftShoulder",
+                                  "instanceId": 9895604712305,
+                                  "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine/LeftShoulder",
+                                  "activeSelf": true,
+                                  "components": [
+                                    "Transform"
+                                  ],
+                                  "children": [
+                                    {
+                                      "name": "LeftArm",
+                                      "instanceId": 9895604712335,
+                                      "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine/LeftShoulder/LeftArm",
+                                      "activeSelf": true,
+                                      "components": [
+                                        "Transform"
+                                      ],
+                                      "children": [
+                                        {
+                                          "name": "LeftForeArm",
+                                          "instanceId": 12094627967874,
+                                          "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine/LeftShoulder/LeftArm/LeftForeArm",
+                                          "activeSelf": true,
+                                          "components": [
+                                            "Transform"
+                                          ],
+                                          "children": [
+                                            {
+                                              "name": "LeftHand",
+                                              "instanceId": 18691697733889,
+                                              "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine/LeftShoulder/LeftArm/LeftForeArm/LeftHand",
+                                              "activeSelf": true,
+                                              "components": [
+                                                "Transform"
+                                              ],
+                                              "children": []
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "neck",
+                                  "instanceId": 9895604712279,
+                                  "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine/neck",
+                                  "activeSelf": true,
+                                  "components": [
+                                    "Transform"
+                                  ],
+                                  "children": [
+                                    {
+                                      "name": "Head",
+                                      "instanceId": 18691697733849,
+                                      "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine/neck/Head",
+                                      "activeSelf": true,
+                                      "components": [
+                                        "Transform"
+                                      ],
+                                      "children": [
+                                        {
+                                          "name": "head_end",
+                                          "instanceId": 12094627967808,
+                                          "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine/neck/Head/head_end",
+                                          "activeSelf": true,
+                                          "components": [
+                                            "Transform"
+                                          ],
+                                          "children": []
+                                        },
+                                        {
+                                          "name": "headfront",
+                                          "instanceId": 12094627967876,
+                                          "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine/neck/Head/headfront",
+                                          "activeSelf": true,
+                                          "components": [
+                                            "Transform"
+                                          ],
+                                          "children": []
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "RightShoulder",
+                                  "instanceId": 9895604712281,
+                                  "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine/RightShoulder",
+                                  "activeSelf": true,
+                                  "components": [
+                                    "Transform"
+                                  ],
+                                  "children": [
+                                    {
+                                      "name": "RightArm",
+                                      "instanceId": 20890720989396,
+                                      "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine/RightShoulder/RightArm",
+                                      "activeSelf": true,
+                                      "components": [
+                                        "Transform"
+                                      ],
+                                      "children": [
+                                        {
+                                          "name": "RightForeArm",
+                                          "instanceId": 9895604712277,
+                                          "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine/RightShoulder/RightArm/RightForeArm",
+                                          "activeSelf": true,
+                                          "components": [
+                                            "Transform"
+                                          ],
+                                          "children": [
+                                            {
+                                              "name": "RightHand",
+                                              "instanceId": 18691697733846,
+                                              "hierarchyPath": "/Ari/Model/Armature/Hips/Spine02/Spine01/Spine/RightShoulder/RightArm/RightForeArm/RightHand",
+                                              "activeSelf": true,
+                                              "components": [
+                                                "Transform"
+                                              ],
+                                              "children": []
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "char1",
+              "instanceId": 9895604712313,
+              "hierarchyPath": "/Ari/Model/char1",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "SkinnedMeshRenderer"
+              ],
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Level3HUD",
+      "instanceId": 20890720989384,
+      "hierarchyPath": "/Level3HUD",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "Level3HUD"
+      ],
+      "children": []
+    },
+    {
+      "name": "BlueSplash",
+      "instanceId": 18691697733900,
+      "hierarchyPath": "/BlueSplash",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "MeshFilter",
+        "SphereCollider",
+        "MeshRenderer",
+        "BlueSplashProjectile"
+      ],
+      "children": []
+    },
+    {
+      "name": "BrushMark",
+      "instanceId": 9895604712337,
+      "hierarchyPath": "/BrushMark",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "BrushStrokeFx",
+        "MeshRenderer",
+        "MeshFilter"
+      ],
+      "children": []
+    },
+    {
+      "name": "BatShadowTelegraph",
+      "instanceId": 18691697733861,
+      "hierarchyPath": "/BatShadowTelegraph",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "MeshFilter",
+        "MeshCollider",
+        "MeshRenderer"
+      ],
+      "children": []
+    },
+    {
+      "name": "BrushMark",
+      "instanceId": 18691697733836,
+      "hierarchyPath": "/BrushMark",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "BrushStrokeFx",
+        "MeshRenderer",
+        "MeshFilter"
+      ],
+      "children": []
+    },
+    {
+      "name": "BrushMark",
+      "instanceId": 20890720989403,
+      "hierarchyPath": "/BrushMark",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "BrushStrokeFx",
+        "MeshRenderer",
+        "MeshFilter"
+      ],
+      "children": []
+    },
+    {
+      "name": "BrushMark",
+      "instanceId": 12094627967803,
+      "hierarchyPath": "/BrushMark",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "BrushStrokeFx",
+        "MeshRenderer",
+        "MeshFilter"
+      ],
+      "children": []
+    },
+    {
+      "name": "BrushMark",
+      "instanceId": 20890720989426,
+      "hierarchyPath": "/BrushMark",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "BrushStrokeFx",
+        "MeshRenderer",
+        "MeshFilter"
+      ],
+      "children": []
+    },
+    {
+      "name": "BrushMark",
+      "instanceId": 25288767500512,
+      "hierarchyPath": "/BrushMark",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "BrushStrokeFx",
+        "MeshRenderer",
+        "MeshFilter"
+      ],
+      "children": []
+    },
+    {
+      "name": "Mono",
+      "instanceId": 9895604712391,
+      "hierarchyPath": "/Mono",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "Animator",
+        "CharacterController",
+        "MonoGuideL2"
+      ],
+      "children": [
+        {
+          "name": "Armature",
+          "instanceId": 7696581457069,
+          "hierarchyPath": "/Mono/Armature",
+          "activeSelf": true,
+          "components": [
+            "Transform"
+          ],
+          "children": [
+            {
+              "name": "Hips",
+              "instanceId": 9895604712388,
+              "hierarchyPath": "/Mono/Armature/Hips",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": [
+                {
+                  "name": "LeftUpLeg",
+                  "instanceId": 7696581456961,
+                  "hierarchyPath": "/Mono/Armature/Hips/LeftUpLeg",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform"
+                  ],
+                  "children": [
+                    {
+                      "name": "LeftLeg",
+                      "instanceId": 7696581456942,
+                      "hierarchyPath": "/Mono/Armature/Hips/LeftUpLeg/LeftLeg",
+                      "activeSelf": true,
+                      "components": [
+                        "Transform"
+                      ],
+                      "children": [
+                        {
+                          "name": "LeftFoot",
+                          "instanceId": 7696581457033,
+                          "hierarchyPath": "/Mono/Armature/Hips/LeftUpLeg/LeftLeg/LeftFoot",
+                          "activeSelf": true,
+                          "components": [
+                            "Transform"
+                          ],
+                          "children": [
+                            {
+                              "name": "LeftToeBase",
+                              "instanceId": 9895604712386,
+                              "hierarchyPath": "/Mono/Armature/Hips/LeftUpLeg/LeftLeg/LeftFoot/LeftToeBase",
+                              "activeSelf": true,
+                              "components": [
+                                "Transform"
+                              ],
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "RightUpLeg",
+                  "instanceId": 7696581457036,
+                  "hierarchyPath": "/Mono/Armature/Hips/RightUpLeg",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform"
+                  ],
+                  "children": [
+                    {
+                      "name": "RightLeg",
+                      "instanceId": 14293651223457,
+                      "hierarchyPath": "/Mono/Armature/Hips/RightUpLeg/RightLeg",
+                      "activeSelf": true,
+                      "components": [
+                        "Transform"
+                      ],
+                      "children": [
+                        {
+                          "name": "RightFoot",
+                          "instanceId": 7696581456978,
+                          "hierarchyPath": "/Mono/Armature/Hips/RightUpLeg/RightLeg/RightFoot",
+                          "activeSelf": true,
+                          "components": [
+                            "Transform"
+                          ],
+                          "children": [
+                            {
+                              "name": "RightToeBase",
+                              "instanceId": 7696581456915,
+                              "hierarchyPath": "/Mono/Armature/Hips/RightUpLeg/RightLeg/RightFoot/RightToeBase",
+                              "activeSelf": true,
+                              "components": [
+                                "Transform"
+                              ],
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Spine02",
+                  "instanceId": 9895604712351,
+                  "hierarchyPath": "/Mono/Armature/Hips/Spine02",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform"
+                  ],
+                  "children": [
+                    {
+                      "name": "Spine01",
+                      "instanceId": 12094627967937,
+                      "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01",
+                      "activeSelf": true,
+                      "components": [
+                        "Transform"
+                      ],
+                      "children": [
+                        {
+                          "name": "Spine",
+                          "instanceId": 7696581456851,
+                          "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine",
+                          "activeSelf": true,
+                          "components": [
+                            "Transform"
+                          ],
+                          "children": [
+                            {
+                              "name": "LeftShoulder",
+                              "instanceId": 7696581457075,
+                              "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine/LeftShoulder",
+                              "activeSelf": true,
+                              "components": [
+                                "Transform"
+                              ],
+                              "children": [
+                                {
+                                  "name": "LeftArm",
+                                  "instanceId": 7696581457014,
+                                  "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine/LeftShoulder/LeftArm",
+                                  "activeSelf": true,
+                                  "components": [
+                                    "Transform"
+                                  ],
+                                  "children": [
+                                    {
+                                      "name": "LeftForeArm",
+                                      "instanceId": 7696581456893,
+                                      "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine/LeftShoulder/LeftArm/LeftForeArm",
+                                      "activeSelf": true,
+                                      "components": [
+                                        "Transform"
+                                      ],
+                                      "children": [
+                                        {
+                                          "name": "LeftHand",
+                                          "instanceId": 9895604712344,
+                                          "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine/LeftShoulder/LeftArm/LeftForeArm/LeftHand",
+                                          "activeSelf": true,
+                                          "components": [
+                                            "Transform"
+                                          ],
+                                          "children": []
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "neck",
+                              "instanceId": 7696581456950,
+                              "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine/neck",
+                              "activeSelf": true,
+                              "components": [
+                                "Transform"
+                              ],
+                              "children": [
+                                {
+                                  "name": "Head",
+                                  "instanceId": 7696581457077,
+                                  "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine/neck/Head",
+                                  "activeSelf": true,
+                                  "components": [
+                                    "Transform"
+                                  ],
+                                  "children": [
+                                    {
+                                      "name": "head_end",
+                                      "instanceId": 18691697734582,
+                                      "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine/neck/Head/head_end",
+                                      "activeSelf": true,
+                                      "components": [
+                                        "Transform"
+                                      ],
+                                      "children": []
+                                    },
+                                    {
+                                      "name": "headfront",
+                                      "instanceId": 7696581456970,
+                                      "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine/neck/Head/headfront",
+                                      "activeSelf": true,
+                                      "components": [
+                                        "Transform"
+                                      ],
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "RightShoulder",
+                              "instanceId": 7696581456885,
+                              "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine/RightShoulder",
+                              "activeSelf": true,
+                              "components": [
+                                "Transform"
+                              ],
+                              "children": [
+                                {
+                                  "name": "RightArm",
+                                  "instanceId": 7696581456996,
+                                  "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine/RightShoulder/RightArm",
+                                  "activeSelf": true,
+                                  "components": [
+                                    "Transform"
+                                  ],
+                                  "children": [
+                                    {
+                                      "name": "RightForeArm",
+                                      "instanceId": 7696581456910,
+                                      "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine/RightShoulder/RightArm/RightForeArm",
+                                      "activeSelf": true,
+                                      "components": [
+                                        "Transform"
+                                      ],
+                                      "children": [
+                                        {
+                                          "name": "RightHand",
+                                          "instanceId": 7696581456949,
+                                          "hierarchyPath": "/Mono/Armature/Hips/Spine02/Spine01/Spine/RightShoulder/RightArm/RightForeArm/RightHand",
+                                          "activeSelf": true,
+                                          "components": [
+                                            "Transform"
+                                          ],
+                                          "children": []
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "char1",
+          "instanceId": 7696581456989,
+          "hierarchyPath": "/Mono/char1",
+          "activeSelf": true,
+          "components": [
+            "Transform",
+            "SkinnedMeshRenderer"
+          ],
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "TERMINAL_SUBGAME_SYSTEM",
+      "instanceId": 14293651223336,
+      "hierarchyPath": "/TERMINAL_SUBGAME_SYSTEM",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "MiniGameScreen",
+        "ModeSwitcher",
+        "Level3WaveSpawner",
+        "OceanRestoreController"
+      ],
+      "children": [
+        {
+          "name": "Ruined_Ancient_Terminal",
+          "instanceId": 14293651223309,
+          "hierarchyPath": "/TERMINAL_SUBGAME_SYSTEM/Ruined_Ancient_Terminal",
+          "activeSelf": true,
+          "components": [
+            "Transform",
+            "TerminalInteractable"
+          ],
+          "children": [
+            {
+              "name": "Pedestal_BaseStep",
+              "instanceId": 12094627967816,
+              "hierarchyPath": "/TERMINAL_SUBGAME_SYSTEM/Ruined_Ancient_Terminal/Pedestal_BaseStep",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "CapsuleCollider",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "Pedestal_Pillar",
+              "instanceId": 9895604711830,
+              "hierarchyPath": "/TERMINAL_SUBGAME_SYSTEM/Ruined_Ancient_Terminal/Pedestal_Pillar",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "CapsuleCollider",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "Console_Housing",
+              "instanceId": 23089744245537,
+              "hierarchyPath": "/TERMINAL_SUBGAME_SYSTEM/Ruined_Ancient_Terminal/Console_Housing",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "BoxCollider",
+                "MeshRenderer"
+              ],
+              "children": [
+                {
+                  "name": "Terminal_Screen_Display",
+                  "instanceId": 12094627967790,
+                  "hierarchyPath": "/TERMINAL_SUBGAME_SYSTEM/Ruined_Ancient_Terminal/Console_Housing/Terminal_Screen_Display",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer"
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "Terminal_MapMarker",
+              "instanceId": 9895604712342,
+              "hierarchyPath": "/TERMINAL_SUBGAME_SYSTEM/Ruined_Ancient_Terminal/Terminal_MapMarker",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": []
+            },
+            {
+              "name": "Ari_Terminal_RespawnPoint",
+              "instanceId": 9895604712311,
+              "hierarchyPath": "/TERMINAL_SUBGAME_SYSTEM/Ruined_Ancient_Terminal/Ari_Terminal_RespawnPoint",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": []
+            },
+            {
+              "name": "Terminal_BeaconBeam",
+              "instanceId": 9895604712283,
+              "hierarchyPath": "/TERMINAL_SUBGAME_SYSTEM/Ruined_Ancient_Terminal/Terminal_BeaconBeam",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            }
+          ]
+        },
+        {
+          "name": "Coastal_Restoration_Sparkles",
+          "instanceId": 14293651223324,
+          "hierarchyPath": "/TERMINAL_SUBGAME_SYSTEM/Coastal_Restoration_Sparkles",
+          "activeSelf": true,
+          "components": [
+            "Transform",
+            "ParticleSystem",
+            "ParticleSystemRenderer"
+          ],
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "MINIGAME_ISOLATED_STAGE",
+      "instanceId": 23089744244995,
+      "hierarchyPath": "/MINIGAME_ISOLATED_STAGE",
+      "activeSelf": true,
+      "components": [
+        "Transform"
+      ],
+      "children": [
+        {
+          "name": "MinigameCamera",
+          "instanceId": 18691697733841,
+          "hierarchyPath": "/MINIGAME_ISOLATED_STAGE/MinigameCamera",
+          "activeSelf": true,
+          "components": [
+            "Transform",
+            "Camera"
+          ],
+          "children": []
+        },
+        {
+          "name": "Playfield_Backplane",
+          "instanceId": 9895604712269,
+          "hierarchyPath": "/MINIGAME_ISOLATED_STAGE/Playfield_Backplane",
+          "activeSelf": true,
+          "components": [
+            "Transform",
+            "MeshFilter",
+            "MeshRenderer"
+          ],
+          "children": []
+        },
+        {
+          "name": "LeftWall_Border",
+          "instanceId": 9895604712287,
+          "hierarchyPath": "/MINIGAME_ISOLATED_STAGE/LeftWall_Border",
+          "activeSelf": true,
+          "components": [
+            "Transform",
+            "MeshFilter",
+            "MeshRenderer"
+          ],
+          "children": []
+        },
+        {
+          "name": "RightWall_Border",
+          "instanceId": 9895604712273,
+          "hierarchyPath": "/MINIGAME_ISOLATED_STAGE/RightWall_Border",
+          "activeSelf": true,
+          "components": [
+            "Transform",
+            "MeshFilter",
+            "MeshRenderer"
+          ],
+          "children": []
+        },
+        {
+          "name": "Ceiling_Border",
+          "instanceId": 20890720989447,
+          "hierarchyPath": "/MINIGAME_ISOLATED_STAGE/Ceiling_Border",
+          "activeSelf": true,
+          "components": [
+            "Transform",
+            "MeshFilter",
+            "MeshRenderer"
+          ],
+          "children": []
+        },
+        {
+          "name": "BubbleGameBoard",
+          "instanceId": 9895604712296,
+          "hierarchyPath": "/MINIGAME_ISOLATED_STAGE/BubbleGameBoard",
+          "activeSelf": true,
+          "components": [
+            "Transform",
+            "BubbleGridView",
+            "BubbleShooterController"
+          ],
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "OCEAN_ENVIRONMENT",
+      "instanceId": 229797930251192,
+      "hierarchyPath": "/OCEAN_ENVIRONMENT",
+      "activeSelf": true,
+      "components": [
+        "Transform"
+      ],
+      "children": [
+        {
+          "name": "Ocean_Water_Plane",
+          "instanceId": 223200860484540,
+          "hierarchyPath": "/OCEAN_ENVIRONMENT/Ocean_Water_Plane",
+          "activeSelf": true,
+          "components": [
+            "Transform",
+            "MeshFilter",
+            "MeshRenderer"
+          ],
+          "children": []
+        },
+        {
+          "name": "Tropical_Islands_And_Seabed",
+          "instanceId": 23089744244971,
+          "hierarchyPath": "/OCEAN_ENVIRONMENT/Tropical_Islands_And_Seabed",
+          "activeSelf": true,
+          "components": [
+            "Transform"
+          ],
+          "children": [
+            {
+              "name": "Main_Island_Sandbar",
+              "instanceId": 20890720989422,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Tropical_Islands_And_Seabed/Main_Island_Sandbar",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshCollider",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "East_Sand_Spit",
+              "instanceId": 27487790756120,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Tropical_Islands_And_Seabed/East_Sand_Spit",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshCollider",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "North_Lookout_Sandbar",
+              "instanceId": 14293651223350,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Tropical_Islands_And_Seabed/North_Lookout_Sandbar",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshCollider",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "South_Reef_Islet",
+              "instanceId": 14293651223363,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Tropical_Islands_And_Seabed/South_Reef_Islet",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshCollider",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "Ocean_Seabed_Floor",
+              "instanceId": 12094627967843,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Tropical_Islands_And_Seabed/Ocean_Seabed_Floor",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshCollider",
+                "MeshRenderer"
+              ],
+              "children": []
+            }
+          ]
+        },
+        {
+          "name": "Reef_Rocks_And_SeaCliffs",
+          "instanceId": 12094627967853,
+          "hierarchyPath": "/OCEAN_ENVIRONMENT/Reef_Rocks_And_SeaCliffs",
+          "activeSelf": true,
+          "components": [
+            "Transform"
+          ],
+          "children": [
+            {
+              "name": "Rock_Medium_1",
+              "instanceId": 16492674478973,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Reef_Rocks_And_SeaCliffs/Rock_Medium_1",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer",
+                "MeshCollider"
+              ],
+              "children": []
+            },
+            {
+              "name": "Rock_Medium_2",
+              "instanceId": 14293651223433,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Reef_Rocks_And_SeaCliffs/Rock_Medium_2",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer",
+                "MeshCollider"
+              ],
+              "children": []
+            },
+            {
+              "name": "Rock_Medium_3",
+              "instanceId": 38482907034523,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Reef_Rocks_And_SeaCliffs/Rock_Medium_3",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer",
+                "MeshCollider"
+              ],
+              "children": []
+            },
+            {
+              "name": "Rock_Medium_1",
+              "instanceId": 23089744245666,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Reef_Rocks_And_SeaCliffs/Rock_Medium_1",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer",
+                "MeshCollider"
+              ],
+              "children": []
+            },
+            {
+              "name": "Rock_Medium_2",
+              "instanceId": 36283883778983,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Reef_Rocks_And_SeaCliffs/Rock_Medium_2",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer",
+                "MeshCollider"
+              ],
+              "children": []
+            }
+          ]
+        },
+        {
+          "name": "Fleet_And_Shipwrecks",
+          "instanceId": 12094627967916,
+          "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks",
+          "activeSelf": true,
+          "components": [
+            "Transform"
+          ],
+          "children": [
+            {
+              "name": "Sunken_Galleon_Shipwreck",
+              "instanceId": 20890720990128,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Sunken_Galleon_Shipwreck",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer",
+                "MeshCollider"
+              ],
+              "children": []
+            },
+            {
+              "name": "Ancient_Reef_Shipwreck",
+              "instanceId": 25288767501239,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Ancient_Reef_Shipwreck",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer",
+                "MeshCollider"
+              ],
+              "children": []
+            },
+            {
+              "name": "Anchored_Pirate_Flagship",
+              "instanceId": 16492674479037,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Anchored_Pirate_Flagship",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "OceanWaterBobbing"
+              ],
+              "children": [
+                {
+                  "name": "galleon_back_sail",
+                  "instanceId": 14293651223487,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Anchored_Pirate_Flagship/galleon_back_sail",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "galleon_flag",
+                  "instanceId": 12094627967944,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Anchored_Pirate_Flagship/galleon_flag",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "galleon_hull",
+                  "instanceId": 9895604712397,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Anchored_Pirate_Flagship/galleon_hull",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "galleon_jib_sail",
+                  "instanceId": 9895604712401,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Anchored_Pirate_Flagship/galleon_jib_sail",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "galleon_mainsail",
+                  "instanceId": 9895604712406,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Anchored_Pirate_Flagship/galleon_mainsail",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "galleon_moonsail",
+                  "instanceId": 9895604712410,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Anchored_Pirate_Flagship/galleon_moonsail",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "galleon_roaylsail",
+                  "instanceId": 9895604712414,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Anchored_Pirate_Flagship/galleon_roaylsail",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "galleon_spankersail",
+                  "instanceId": 9895604712419,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Anchored_Pirate_Flagship/galleon_spankersail",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "Distant_Pirate_Sloop",
+              "instanceId": 9895604712433,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Distant_Pirate_Sloop",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer",
+                "MeshCollider",
+                "OceanWaterBobbing"
+              ],
+              "children": []
+            },
+            {
+              "name": "Shore_Rowboat",
+              "instanceId": 9895604712441,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Fleet_And_Shipwrecks/Shore_Rowboat",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer",
+                "OceanWaterBobbing"
+              ],
+              "children": []
+            }
+          ]
+        },
+        {
+          "name": "Coral_Reefs_And_Underwater_Sanctuary",
+          "instanceId": 9895604712446,
+          "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary",
+          "activeSelf": true,
+          "components": [
+            "Transform"
+          ],
+          "children": [
+            {
+              "name": "Research_Submarine",
+              "instanceId": 9895604712449,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/Research_Submarine",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "OceanWaterBobbing"
+              ],
+              "children": [
+                {
+                  "name": "submarine_hull",
+                  "instanceId": 9895604712451,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/Research_Submarine/submarine_hull",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer"
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "submarine_periscope",
+                  "instanceId": 9895604712457,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/Research_Submarine/submarine_periscope",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer"
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "submarine_propeller",
+                  "instanceId": 9895604712461,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/Research_Submarine/submarine_propeller",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer"
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "base",
+              "instanceId": 9895604712468,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/base",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer",
+                "MeshCollider"
+              ],
+              "children": []
+            },
+            {
+              "name": "small_coral",
+              "instanceId": 9895604712473,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/small_coral",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "anemonie",
+              "instanceId": 9895604712478,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/anemonie",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "long_plant",
+              "instanceId": 9895604712482,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/long_plant",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": [
+                {
+                  "name": "default",
+                  "instanceId": 9895604712484,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/long_plant/default",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer"
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "small_coral",
+              "instanceId": 9895604712488,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/small_coral",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "anemonie",
+              "instanceId": 9895604712492,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/anemonie",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "long_plant",
+              "instanceId": 9895604712497,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/long_plant",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": [
+                {
+                  "name": "default",
+                  "instanceId": 9895604712499,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/long_plant/default",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer"
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "small_coral",
+              "instanceId": 9895604712508,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/small_coral",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "anemonie",
+              "instanceId": 9895604712512,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/anemonie",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "long_plant",
+              "instanceId": 9895604712519,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/long_plant",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": [
+                {
+                  "name": "default",
+                  "instanceId": 9895604712523,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/long_plant/default",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer"
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "small_coral",
+              "instanceId": 9895604712527,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/small_coral",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "anemonie",
+              "instanceId": 9895604712532,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/anemonie",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "long_plant",
+              "instanceId": 9895604712537,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/long_plant",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": [
+                {
+                  "name": "default",
+                  "instanceId": 9895604712539,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/long_plant/default",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer"
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "small_coral",
+              "instanceId": 9895604712544,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/small_coral",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "anemonie",
+              "instanceId": 9895604712550,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/anemonie",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "long_plant",
+              "instanceId": 9895604712554,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/long_plant",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": [
+                {
+                  "name": "default",
+                  "instanceId": 9895604712556,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/long_plant/default",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer"
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "small_coral",
+              "instanceId": 9895604712561,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/small_coral",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "anemonie",
+              "instanceId": 9895604712568,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/anemonie",
+              "activeSelf": true,
+              "components": [
+                "Transform",
+                "MeshFilter",
+                "MeshRenderer"
+              ],
+              "children": []
+            },
+            {
+              "name": "long_plant",
+              "instanceId": 9895604712572,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/long_plant",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": [
+                {
+                  "name": "default",
+                  "instanceId": 9895604712576,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Coral_Reefs_And_Underwater_Sanctuary/long_plant/default",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer"
+                  ],
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sunken_Treasure_Chests",
+          "instanceId": 49478023312408,
+          "hierarchyPath": "/OCEAN_ENVIRONMENT/Sunken_Treasure_Chests",
+          "activeSelf": true,
+          "components": [
+            "Transform"
+          ],
+          "children": [
+            {
+              "name": "Chest_Shipwreck_Loot",
+              "instanceId": 9895604712583,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Sunken_Treasure_Chests/Chest_Shipwreck_Loot",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": [
+                {
+                  "name": "chest_bottom",
+                  "instanceId": 9895604712586,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Sunken_Treasure_Chests/Chest_Shipwreck_Loot/chest_bottom",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "chest_top",
+                  "instanceId": 9895604712591,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Sunken_Treasure_Chests/Chest_Shipwreck_Loot/chest_top",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "Chest_Coral_Sanctuary",
+              "instanceId": 9895604712600,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Sunken_Treasure_Chests/Chest_Coral_Sanctuary",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": [
+                {
+                  "name": "chest_bottom",
+                  "instanceId": 9895604712602,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Sunken_Treasure_Chests/Chest_Coral_Sanctuary/chest_bottom",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "chest_top",
+                  "instanceId": 9895604712606,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Sunken_Treasure_Chests/Chest_Coral_Sanctuary/chest_top",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "Chest_Sunken_Reef",
+              "instanceId": 9895604712612,
+              "hierarchyPath": "/OCEAN_ENVIRONMENT/Sunken_Treasure_Chests/Chest_Sunken_Reef",
+              "activeSelf": true,
+              "components": [
+                "Transform"
+              ],
+              "children": [
+                {
+                  "name": "chest_bottom",
+                  "instanceId": 9895604712614,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Sunken_Treasure_Chests/Chest_Sunken_Reef/chest_bottom",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "chest_top",
+                  "instanceId": 9895604712619,
+                  "hierarchyPath": "/OCEAN_ENVIRONMENT/Sunken_Treasure_Chests/Chest_Sunken_Reef/chest_top",
+                  "activeSelf": true,
+                  "components": [
+                    "Transform",
+                    "MeshFilter",
+                    "MeshRenderer",
+                    "MeshCollider"
+                  ],
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GreenSplash",
+      "instanceId": 7696581457624,
+      "hierarchyPath": "/GreenSplash",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "MeshFilter",
+        "SphereCollider",
+        "MeshRenderer",
+        "BlueSplashProjectile"
+      ],
+      "children": []
+    },
+    {
+      "name": "BrushMark",
+      "instanceId": 7696581457638,
+      "hierarchyPath": "/BrushMark",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "BrushStrokeFx",
+        "MeshRenderer",
+        "MeshFilter"
+      ],
+      "children": []
+    },
+    {
+      "name": "BatShadowTelegraph",
+      "instanceId": 7696581457644,
+      "hierarchyPath": "/BatShadowTelegraph",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "MeshFilter",
+        "MeshCollider",
+        "MeshRenderer"
+      ],
+      "children": []
+    },
+    {
+      "name": "BrushMark",
+      "instanceId": 7696581457650,
+      "hierarchyPath": "/BrushMark",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "BrushStrokeFx",
+        "MeshRenderer",
+        "MeshFilter"
+      ],
+      "children": []
+    },
+    {
+      "name": "BrushMark",
+      "instanceId": 7696581457655,
+      "hierarchyPath": "/BrushMark",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "BrushStrokeFx",
+        "MeshRenderer",
+        "MeshFilter"
+      ],
+      "children": []
+    },
+    {
+      "name": "BrushMark",
+      "instanceId": 7696581457660,
+      "hierarchyPath": "/BrushMark",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "BrushStrokeFx",
+        "MeshRenderer",
+        "MeshFilter"
+      ],
+      "children": []
+    },
+    {
+      "name": "BrushMark",
+      "instanceId": 7696581457665,
+      "hierarchyPath": "/BrushMark",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "BrushStrokeFx",
+        "MeshRenderer",
+        "MeshFilter"
+      ],
+      "children": []
+    },
+    {
+      "name": "BrushMark",
+      "instanceId": 7696581457681,
+      "hierarchyPath": "/BrushMark",
+      "activeSelf": true,
+      "components": [
+        "Transform",
+        "BrushStrokeFx",
+        "MeshRenderer",
+        "MeshFilter"
+      ],
+      "children": []
+    }
+  ]
+}

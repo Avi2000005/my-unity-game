@@ -69,7 +69,7 @@ namespace Echoes.Painterly.EditorTools
         private static void AppendLive(StringBuilder sb)
         {
             Type bt = null;
-            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            foreach (var asm in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
             {
                 var t = asm.GetType("Echoes.Painterly.BeatText");
                 if (t != null) { bt = t; break; }
@@ -80,7 +80,7 @@ namespace Echoes.Painterly.EditorTools
                 sb.AppendLine("  BeatText type not found in any loaded assembly.");
                 return;
             }
-            sb.AppendLine("  loaded from: " + bt.Assembly.Location + "   (" + bt.Assembly.GetName().Name + ")");
+            sb.AppendLine("  loaded from: " + bt.Assembly.GetLoadedAssemblyPath() + "   (" + bt.Assembly.GetName().Name + ")");
 
             string fracLoaded = ReadConstOrField(bt, "MaxBlockFraction");
             string hintLoaded = ReadConstOrField(bt, "HintTarget");

@@ -1,0 +1,7 @@
+{
+  "tool": "eval",
+  "args": {
+    "code": "var sb = new System.Text.StringBuilder();\nstring[] groups = { \"Flowers\", \"Bushes\", \"Ferns_Plants\", \"Mushrooms\" };\nforeach (var gName in groups) {\n    var go = UnityEngine.GameObject.Find(gName);\n    if (go != null) {\n        sb.AppendLine($\"Group {gName} has {go.transform.childCount} children:\");\n        var models = new System.Collections.Generic.Dictionary<string, (int count, float minH, float maxH, float avgH, UnityEngine.Vector3 scale)>();\n        for (int i = 0; i < go.transform.childCount; i++) {\n            var c = go.transform.GetChild(i);\n            var rend = c.GetComponentInChildren<UnityEngine.Renderer>();\n            float h = rend != null ? rend.bounds.size.y : 0f;\n            if (!models.ContainsKey(c.name)) models[c.name] = (0, 999f, -999f, 0f, c.localScale);\n            var m = models[c.name];\n            models[c.name] = (m.count + 1, UnityEngine.Mathf.Min(m.minH, h), UnityEngine.Mathf.Max(m.maxH, h), m.avgH + h, c.localScale);\n        }\n        foreach (var kv in models) {\n            sb.AppendLine($\"  {kv.Key}: count={kv.Value.count}, height min={kv.Value.minH:F2}m max={kv.Value.maxH:F2}m avg={kv.Value.avgH / kv.Value.count:F2}m, scale={kv.Value.scale}\");\n        }\n    }\n}\nreturn sb.ToString();",
+    "timeout": 15000
+  }
+}

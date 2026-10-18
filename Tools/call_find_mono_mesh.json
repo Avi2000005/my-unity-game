@@ -1,0 +1,6 @@
+{
+  "tool": "find_gameobjects",
+  "args": {
+    "name": "body"
+  }
+}

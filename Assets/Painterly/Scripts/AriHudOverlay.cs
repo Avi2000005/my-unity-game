@@ -1,3 +1,4 @@
+#pragma warning disable CS0414
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -47,7 +48,8 @@ namespace Echoes.Painterly
         [SerializeField]
         private float slotSize = 48f;
 
-        public static readonly Color FragmentBlue = new Color(0.25f, 0.65f, 1f);
+        public static readonly Color FragmentRed = new Color(0.95f, 0.22f, 0.25f);
+        public static Color FragmentBlue => FragmentRed;
 
         private GUIStyle _label;
         private GUIStyle _small;
@@ -99,6 +101,13 @@ namespace Echoes.Painterly
         private void Update()
         {
             if (_isRestarting) return;
+
+            // Direct Test Jump to Level 2
+            if (Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame)
+            {
+                SceneManager.LoadScene("Level2");
+                return;
+            }
 
             // Poll Hint Hotkey (H / M / Gamepad Dpad Up)
             if (!Beat1Intro.IntroActive && !LevelState.Completed && !LevelState.Lost)
@@ -212,6 +221,12 @@ namespace Echoes.Painterly
                 Flash();
             }
 
+            // Test Level 2 shortcut button
+            if (GUI.Button(new Rect(14f, Screen.height - 36f, 160f, 26f), "Test Level 2 [F2] >>"))
+            {
+                SceneManager.LoadScene("Level2");
+            }
+
             if (drawBar)
             {
                 Bar();
@@ -226,6 +241,7 @@ namespace Echoes.Painterly
             DrawMiniRadar();
             DrawEyeWidget();
             DrawHintBanner();
+            DrawInteractionPrompt();
 
             if (LevelState.Completed)
             {
@@ -279,9 +295,9 @@ namespace Echoes.Painterly
             {
                 targetPos = frag != null ? frag.Spot : new Vector3(47.1f, 0f, 8.2f);
                 float d = Vector3.Distance(ariPos, targetPos);
-                objText = $"OBJECTIVE: Find the Blue Water Fragment (Near East Wall)  •  {Mathf.RoundToInt(d)}m  •  Press [H] for Hint";
-                markerLabel = "💧 Water Fragment";
-                accentColor = FragmentBlue;
+                objText = $"OBJECTIVE: Find the Red Fragment (Near East Wall)  •  {Mathf.RoundToInt(d)}m  •  Press [H] for Hint";
+                markerLabel = "🔴 Red Fragment";
+                accentColor = FragmentRed;
             }
             else
             {
@@ -534,6 +550,70 @@ namespace Echoes.Painterly
             GUI.Label(bodyRect, _hintMessage, hintBodyStyle);
         }
 
+        private void DrawInteractionPrompt()
+        {
+            if (LevelState.Completed || LevelState.Lost) return;
+
+            string prompt = "";
+            AriMover ari = AriMover.I ?? Object.FindAnyObjectByType<AriMover>();
+            Vector3 ariPos = ari != null ? ari.transform.position : Vector3.zero;
+
+            ColourFragment frag = ColourFragment.Instance ?? Object.FindAnyObjectByType<ColourFragment>();
+            FountainFix fount = FountainFix.Instance ?? Object.FindAnyObjectByType<FountainFix>();
+
+            // Direct proximity checks so prompts appear reliably when near fragment or fountain
+            if (frag != null && frag.CanInteract && Vector3.Distance(ariPos, frag.transform.position) <= Mathf.Max(frag.Range, 3.5f))
+            {
+                prompt = "Press E to take that fragment";
+            }
+            else if (fount != null && fount.CanInteract && Vector3.Distance(ariPos, fount.transform.position) <= Mathf.Max(fount.Range, 5.0f))
+            {
+                prompt = CarryingFragment ? "Press E to set fragment in fountain" : fount.Prompt;
+            }
+            else if (AriInteract.Near != null && AriInteract.Near.CanInteract)
+            {
+                prompt = AriInteract.Near.Prompt;
+            }
+
+            if (string.IsNullOrEmpty(prompt)) return;
+
+            float scale = Mathf.Clamp(Screen.height / 1080f, 0.75f, 1.35f);
+            float pillW = Mathf.Clamp(prompt.Length * 13f * scale + 90f * scale, 340f * scale, 680f * scale);
+            float pillH = 46f * scale;
+            float pillX = (Screen.width - pillW) * 0.5f;
+            float pillY = Screen.height * 0.72f;
+
+            Rect pillRect = new Rect(pillX, pillY, pillW, pillH);
+            Color glowBorder = new Color(0.25f, 0.85f, 1.0f, 0.95f);
+            Color bgFill = new Color(0.04f, 0.07f, 0.12f, 0.92f);
+            DrawGlass(pillRect, bgFill, glowBorder);
+
+            // Glowing [E] Key badge
+            float keySize = 28f * scale;
+            Rect keyRect = new Rect(pillX + 12f * scale, pillY + (pillH - keySize) * 0.5f, keySize, keySize);
+            DrawGlass(keyRect, new Color(0.12f, 0.28f, 0.45f, 0.95f), new Color(0.4f, 0.9f, 1f, 1f));
+
+            GUIStyle keyStyle = new GUIStyle(_small)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = Mathf.RoundToInt(15f * scale),
+                fontStyle = FontStyle.Bold
+            };
+            keyStyle.normal.textColor = Color.white;
+            GUI.Label(keyRect, "E", keyStyle);
+
+            // Prompt text
+            Rect textRect = new Rect(pillX + keySize + 20f * scale, pillY, pillW - keySize - 26f * scale, pillH);
+            GUIStyle promptStyle = new GUIStyle(_small)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                fontSize = Mathf.RoundToInt(14.5f * scale),
+                fontStyle = FontStyle.Bold
+            };
+            promptStyle.normal.textColor = Color.white;
+            GUI.Label(textRect, prompt, promptStyle);
+        }
+
         private void DrawGlass(Rect rect, Color fill, Color border)
         {
             Color prev = GUI.color;
@@ -666,8 +746,8 @@ namespace Echoes.Painterly
                 alignment = TextAnchor.MiddleCenter,
                 fontSize = 13
             };
-            itemStyle.normal.textColor = new Color(0.7f, 0.9f, 1f);
-            GUI.Label(badgeRect, "[ BLUE FRAGMENT CARRIED ]", itemStyle);
+            itemStyle.normal.textColor = new Color(1f, 0.75f, 0.8f);
+            GUI.Label(badgeRect, "[ RED FRAGMENT CARRIED ]", itemStyle);
         }
 
         private void Lost()
@@ -730,6 +810,9 @@ namespace Echoes.Painterly
 
         private void Victory()
         {
+            PlayerPrefs.SetInt("Level1Passed", 1);
+            PlayerPrefs.Save();
+
             if (_victoryAt < 0f)
             {
                 _victoryAt = Time.time + 0.4f;
@@ -756,29 +839,41 @@ namespace Echoes.Painterly
             Rect subRect = new Rect(0f, 42f, Screen.width, 24f);
             GUI.Label(subRect, "The fountain flows with pure water and vibrant colors return to the village!", _titleStyle);
 
-            float btmBarH = 60f;
+            float btmBarH = 68f;
             float btmBarY = Screen.height - btmBarH;
-            GUI.color = new Color(0.02f, 0.04f, 0.08f, 0.82f);
+            GUI.color = new Color(0.02f, 0.04f, 0.08f, 0.90f);
             GUI.DrawTexture(new Rect(0f, btmBarY, Screen.width, btmBarH), _white);
             GUI.color = FragmentBlue;
             GUI.DrawTexture(new Rect(0f, btmBarY, Screen.width, 3f), _white);
             GUI.color = prev;
 
-            Rect promptRect = new Rect(20f, btmBarY + 12f, Screen.width - 240f, 36f);
+            Rect promptRect = new Rect(20f, btmBarY + 16f, Screen.width - 480f, 36f);
             GUIStyle restartStyle = new GUIStyle(_titleStyle)
             {
-                fontSize = 17,
+                fontSize = 15,
                 alignment = TextAnchor.MiddleLeft
             };
             restartStyle.normal.textColor = new Color(0.95f, 0.88f, 0.45f);
-            GUI.Label(promptRect, "Press [ENTER] or [SPACE] to Play Again   |   Watching 360 Village Panoramic View", restartStyle);
+            GUI.Label(promptRect, "Village Saved! Advance to Level 2 or explore 360 panoramic view.", restartStyle);
 
-            float btnWidth = 180f;
-            float btnHeight = 36f;
-            Rect btnRect = new Rect(Screen.width - btnWidth - 25f, btmBarY + 12f, btnWidth, btnHeight);
-            if (GUI.Button(btnRect, "PLAY AGAIN"))
+            float btnWidth = 150f;
+            float btnHeight = 38f;
+            Rect btnPlayAgain = new Rect(Screen.width - 440f, btmBarY + 14f, btnWidth, btnHeight);
+            if (GUI.Button(btnPlayAgain, "REPLAY LEVEL 1"))
             {
                 RestartFullGame();
+            }
+
+            float nextWidth = 260f;
+            Rect btnNextLevel = new Rect(Screen.width - nextWidth - 20f, btmBarY + 14f, nextWidth, btnHeight);
+            GUIStyle nextStyle = new GUIStyle(GUI.skin.button)
+            {
+                fontSize = 15,
+                fontStyle = FontStyle.Bold
+            };
+            if (GUI.Button(btnNextLevel, "ENTER LEVEL 2  >>", nextStyle))
+            {
+                SceneManager.LoadScene("Level2");
             }
         }
 

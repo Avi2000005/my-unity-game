@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 038fb0a246583164da5f3c65727b48b4, type: 3}
+  m_Name: Level3Config
+  m_EditorClassIdentifier: Assembly-CSharp::Echoes.Painterly.Level3.Level3Config
+  evenColumns: 8
+  oddColumns: 7
+  maxRows: 14
+  startingRows: 3
+  dangerRow: 11
+  targetPopCount: 0
+  rowPushInterval: 90
+  bubbleDiameter: 0.85
+  shootSpeed: 16
+  dangerDamage: 15
+  dangerScreenShake: 0.4
+  blueColor: {r: 0.2, g: 0.65, b: 1, a: 1}
+  redColor: {r: 0.95, g: 0.28, b: 0.35, a: 1}
+  yellowColor: {r: 1, g: 0.84, b: 0.22, a: 1}
+  greenColor: {r: 0.25, g: 0.88, b: 0.45, a: 1}
+  purpleColor: {r: 0.72, g: 0.35, b: 0.95, a: 1}
+  waveInterval: 30
+  maxAliveEnemies: 3
+  enemyStaggerDelay: 2
+  enemiesPerWave: 2
+  spawnRadius: 12
+  monoWarningDistance: 4
+  restoreDuration: 8
+  waterDesaturatedShallow: {r: 0.48, g: 0.5, b: 0.52, a: 0.88}
+  waterDesaturatedDeep: {r: 0.22, g: 0.23, b: 0.25, a: 0.98}
+  waterRestoredShallow: {r: 0.12, g: 0.78, b: 0.88, a: 0.78}
+  waterRestoredDeep: {r: 0.015, g: 0.12, b: 0.36, a: 0.94}
+  fogDesaturatedColor: {r: 0.45, g: 0.46, b: 0.48, a: 1}
+  fogRestoredColor: {r: 0.28, g: 0.62, b: 0.74, a: 1}
+  ambientDesaturatedSky: {r: 0.38, g: 0.4, b: 0.42, a: 1}
+  ambientRestoredSky: {r: 0.55, g: 0.78, b: 0.98, a: 1}
+  monoWarningNearEnemy: Ari, dushman paas hain!
+  monoOceanRestored: Dekho Ari, samundar ka rang wapas aa gaya!

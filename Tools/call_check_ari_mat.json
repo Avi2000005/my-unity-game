@@ -1,0 +1,6 @@
+{
+  "tool": "search",
+  "args": {
+    "query": "Model t:GameObject"
+  }
+}

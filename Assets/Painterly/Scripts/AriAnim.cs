@@ -112,10 +112,25 @@ namespace Echoes.Painterly
 
     	public static void PlaySwing()
     	{
-    		Animator val = Resolve();
-    		if (!((Object)(object)val == (Object)null) && Has(val, SwingId, "Swing"))
+    		AriMover ariMover = Object.FindAnyObjectByType<AriMover>((FindObjectsInactive)1);
+    		if ((Object)(object)ariMover != (Object)null)
     		{
-    			val.SetTrigger(SwingId);
+    			ariMover.PlaySwing();
+    			return;
+    		}
+    		Animator val = Resolve();
+    		if ((Object)(object)val != (Object)null)
+    		{
+    			if (Has(val, SwingId, "Swing"))
+    			{
+    				val.ResetTrigger(SwingId);
+    				val.SetTrigger(SwingId);
+    			}
+    			int swingingId = Animator.StringToHash("Swinging");
+    			if (Has(val, swingingId, "Swinging"))
+    			{
+    				val.SetBool(swingingId, true);
+    			}
     		}
     	}
 

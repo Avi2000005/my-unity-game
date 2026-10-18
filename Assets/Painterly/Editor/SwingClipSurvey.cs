@@ -62,6 +62,17 @@ public static class SwingClipSurvey
             sb.AppendLine("THREW: " + e.GetType().Name + ": " + e.Message);
             sb.AppendLine(e.StackTrace);
         }
+        finally
+        {
+            foreach (var kv in _rigs)
+            {
+                if (kv.Value != null)
+                {
+                    Object.DestroyImmediate(kv.Value.gameObject);
+                }
+            }
+            _rigs.Clear();
+        }
 
         Debug.Log("[Echoes] swing survey\n" + sb);
         File.WriteAllText(Path.Combine(Directory.GetCurrentDirectory(), Report), sb.ToString());

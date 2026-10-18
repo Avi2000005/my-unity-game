@@ -1,3 +1,4 @@
+#pragma warning disable CS0414
 using UnityEngine;
 
 namespace Echoes.Painterly
@@ -97,6 +98,9 @@ namespace Echoes.Painterly
         public Vector3 TouchPoint => _point;
         public float BurstRadius => burstRadius;
         public float TouchDistance => touchDistance;
+        public float BurstSeconds => burstSeconds;
+        public string WakeLineId => wakeLineId;
+        public string ThiefLineId => thiefLineId;
 
         private void OnEnable()
         {

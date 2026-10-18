@@ -5,7 +5,8 @@ using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
-
+
+
 using Object = UnityEngine.Object;
 namespace Echoes.Painterly.EditorTools
 {

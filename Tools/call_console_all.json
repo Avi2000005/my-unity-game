@@ -1,0 +1,6 @@
+{
+  "tool": "console",
+  "args": {
+    "types": ["log", "error"]
+  }
+}

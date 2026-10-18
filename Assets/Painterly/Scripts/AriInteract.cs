@@ -1,3 +1,4 @@
+#pragma warning disable CS0414
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;

@@ -1,13 +1,11 @@
 using System;
 using System.Runtime.CompilerServices;
 using UnityEngine;
-
 using Object = UnityEngine.Object;
 using UnityEngine.InputSystem;
 
 namespace Echoes.Painterly
 {
-
     [AddComponentMenu("Echoes/Ari Mover")]
     [RequireComponent(typeof(Animator))]
     public sealed class AriMover : MonoBehaviour
@@ -18,7 +16,7 @@ namespace Echoes.Painterly
     	[SerializeField]
     	private float walkSpeed = 2.2f;
 
-    	[Tooltip("Metres per second while a sprint input is held. The walk clip plays at walkSpeed; anything faster reuses it, which is fine at this scale but is the first thing to replace with a run clip.")]
+    	[Tooltip("Metres per second while a sprint input is held.")]
     	[Min(0f)]
     	[SerializeField]
     	private float runSpeed = 5.2f;
@@ -38,17 +36,17 @@ namespace Echoes.Painterly
     	[SerializeField]
     	private LayerMask groundMask = (-1);
 
-    	[Tooltip("How level a surface must be before he will stand on it, as the up-component of its normal. 1 is flat, 0.7 is about 45 degrees. This is what keeps him off roofs and out of wall caps once the whole village has colliders.")]
+    	[Tooltip("How level a surface must be before he will stand on it.")]
     	[Range(0f, 1f)]
     	[SerializeField]
     	private float minGroundSlope = 0.7f;
 
     	[Header("Sole offset")]
-    	[Tooltip("Distance from this transform down to the soles. Measured from the skinned mesh at startup; the inspector value is only a fallback for when there is no renderer to measure.")]
+    	[Tooltip("Distance from this transform down to the soles.")]
     	[SerializeField]
     	private float soleOffset = 0.1717f;
 
-    	[Tooltip("Metres per second he closes a height difference. The paving, the paths and the kerb line sit at three different heights so they do not z-fight, which means snapping straight to the surface pops him up a few centimetres at every tile seam. Easing it keeps him on the ground without the stair-stepping.")]
+    	[Tooltip("Metres per second he closes a height difference.")]
     	[Min(0.1f)]
     	[SerializeField]
     	private float groundFollow = 6f;
@@ -58,181 +56,138 @@ namespace Echoes.Painterly
     	[SerializeField]
     	private Key runKey = Key.LeftShift;
 
-    	[Tooltip("Also honour the on-screen pad. Turned on automatically when screen controls are added to the scene. The keyboard keeps working either way — this only adds a second way in.")]
+    	[Tooltip("Also honour the on-screen pad.")]
     	[SerializeField]
     	private bool useScreenControls;
 
     	[Header("Jump")]
-    	[Tooltip("Jump. Only read while he is already on something solid, so holding it down does not make his bounce the moment he lands.")]
+    	[Tooltip("Jump.")]
     	[SerializeField]
     	private Key jumpKey = Key.Space;
 
-    	[Tooltip("Peak height of the hop above the surface, in metres. The launch speed is derived from this rather than set directly, so changing the height cannot desync it from the gravity below the way a hand-picked speed does.")]
+    	[Tooltip("Peak height of the hop above the surface, in metres.")]
     	[Min(0.1f)]
     	[SerializeField]
     	private float jumpHeight = 1.2f;
 
-    	[Tooltip("Downward acceleration, as a positive number. 18 is not Earth's 9.8: this is a stylised arc, and a real-gravity hop at this height hangs at the top long enough to look like floating. Faster gravity keeps the hop reading as one motion.")]
+    	[Tooltip("Downward acceleration, as a positive number.")]
     	[Min(0.1f)]
     	[SerializeField]
     	private float gravity = 18f;
 
-    	[Tooltip("How much of his ground speed he keeps while off the ground, 0 to 1. Some, so a jump can be steered in the air; not all, so he cannot change direction instantly at the apex.")]
+    	[Tooltip("How much of his ground speed he keeps while off the ground, 0 to 1.")]
     	[Range(0f, 1f)]
     	[SerializeField]
     	private float airControl = 0.6f;
 
-    	[Tooltip("How far above the surface still counts as having landed, in metres. Without it, a frame at a low frame rate steps his past the paving and he falls through it.")]
+    	[Tooltip("How far above the surface still counts as having landed, in metres.")]
     	[Min(0f)]
     	[SerializeField]
     	private float landTolerance = 0.25f;
 
     	[Header("Walls")]
-    	[Tooltip("Whether he is stopped by the sides of things. On by default because the narrow-alley beat and every building interior are unbuildable without it: he used to walk through houses, and once the hop landed he jumped through them too.")]
+    	[Tooltip("Whether he is stopped by the sides of things.")]
     	[SerializeField]
     	private bool collideWithWalls = true;
 
-    	[Tooltip("Radius of the body he pushes around with, in metres. 0.30 is deliberately wider than he looks. A tight capsule reads as more accurate and is not: it catches on the corner of every doorframe in a village made of boxes, and the result is a player who appears to be clipping into geometry rather than one who is brushing past it.")]
+    	[Tooltip("Radius of the body he pushes around with, in metres.")]
     	[Min(0.05f)]
     	[SerializeField]
-    	private float bodyRadius = 0.3f;
+    	private float bodyRadius = 0.35f;
 
-    	[Tooltip("Total height of the body, soles to crown. Matches the 1.80 measured on his mesh; a separate number from soleOffset because that one is read off the skin at runtime.")]
+    	[Tooltip("Total height of the body, soles to crown.")]
     	[Min(0.5f)]
     	[SerializeField]
     	private float bodyHeight = 1.8f;
 
-    	[Tooltip("How far above his soles the sides of the body start. The paving he stands on is level with the soles, and a capsule whose bottom sphere is tangent to a surface is a coin toss: it either reports a hit on the floor or misses a wall, depending on which way the float rounds. Lifting it clear of the ground costs a collision with anything shorter than this and makes the floor case impossible.")]
+    	[Tooltip("How far above his soles the sides of the body start.")]
     	[Min(0f)]
     	[SerializeField]
     	private float bodyBottomLift = 0.1f;
 
-    	[Tooltip("How high a kerb or a single step he walks up without jumping. The village's paths and paving sit at three different heights, so without this he is stopped by every seam between them.")]
+    	[Tooltip("How high a kerb or a single step he walks up without jumping.")]
     	[Min(0f)]
     	[SerializeField]
     	private float stepHeight = 0.35f;
 
-    	[Tooltip("Layer mask the sideways sweep hits. Triggers are always ignored, so paint targets, pickups and checkpoints do not need to be kept off this list to be walkable.")]
+    	[Tooltip("Layer mask the sideways sweep hits.")]
     	[SerializeField]
     	private LayerMask wallMask = (-1);
 
     	[Header("Animator")]
-    	[Tooltip("Float the controller crossfades on. Must match the parameter name in Ari.controller.")]
     	[SerializeField]
     	private string speedParameter = "Speed";
 
-    	[Tooltip("Trigger the controller jumps on. Must match Ari.controller.")]
     	[SerializeField]
     	private string jumpParameter = "Jump";
 
-    	[Tooltip("Bool the controller ends the jump on. Must match Ari.controller.")]
     	[SerializeField]
     	private string groundedParameter = "Grounded";
 
-    	[Tooltip("Trigger the controller swings the brush on. Must match Ari.controller.")]
     	[SerializeField]
     	private string swingParameter = "Swing";
 
-    	[Tooltip("Bool the controller holds for the length of the swing. The graph cannot end the stroke on Speed, because Speed already says 'standing' before the stroke begins and the swing would last one frame.")]
     	[SerializeField]
     	private string swingingParameter = "Swinging";
 
     	private Animator _animator;
+    	private CapsuleCollider _myCollider;
+    	private static readonly Collider[] _overlapBuffer = new Collider[32];
 
     	private int _speedHash;
-
     	private int _jumpHash;
-
     	private int _groundedHash;
-
     	private int _swingHash;
-
     	private int _swingingHash;
 
     	private Vector3 _groundNormal = Vector3.up;
 
     	[Min(0.05f)]
     	[SerializeField]
-    	private float swingSeconds = 0.31f;
+    	private float swingSeconds = 0.55f;
 
     	private float _swingTimer;
-
     	private float _verticalVelocity;
-
     	private float _jumpPeakY;
 
     	public float GroundGap { get; private set; }
-
     	public float CurrentSpeed { get; private set; }
-
     	public bool IsGrounded { get; private set; } = true;
-
     	public float LastJumpHeight { get; private set; }
-
     	public bool IsAirborne => !IsGrounded;
 
     	public static AriMover I { get; private set; }
     	public bool Frozen { get; set; }
 
     	public bool TouchingWall { get; private set; }
-
     	public string WallName { get; private set; } = "none";
 
     	public float BodyHeight => bodyHeight;
-
     	public float BodyRadius => bodyRadius;
-
     	public float StepHeight => stepHeight;
-
     	public float LastSweepRatio { get; private set; } = 1f;
 
     	public bool UseScreenControls
     	{
-    		get
-    		{
-    			return useScreenControls;
-    		}
-    		set
-    		{
-    			useScreenControls = value;
-    		}
+    		get => useScreenControls;
+    		set => useScreenControls = value;
     	}
-	// ILSpy could not name this property's backing store and emitted the bare word 'field' instead, which is not a member of anything. Both accessors are public, and the property below is written the same longhand way, so it is an auto-property.
-	public static Vector2 ScreenMove { get; set; }
 
+    	public static Vector2 ScreenMove { get; set; }
     	public static bool ScreenRun { get; set; }
-
     	public bool IsSwinging => _swingTimer > 0f;
 
     	public void Teleport(Vector3 where)
     	{
-    		//IL_0017: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0028: Unknown result type (might be due to invalid IL or missing references)
     		_verticalVelocity = 0f;
     		_swingTimer = 0f;
     		_jumpPeakY = where.y;
-    		((Component)this).transform.position = where;
+    		transform.position = where;
     		Physics.SyncTransforms();
     	}
 
     	public float TryPush(Vector3 delta)
     	{
-    		//IL_0016: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0021: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0027: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0042: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0044: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0049: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0050: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0055: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0057: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0058: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_005a: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_005f: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0064: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_007b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_007c: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_007e: Unknown result type (might be due to invalid IL or missing references)
     		if (delta.sqrMagnitude < 1E-06f)
     		{
     			return 0f;
@@ -244,12 +199,12 @@ namespace Echoes.Painterly
     			return 0f;
     		}
     		Vector3 val2 = val / magnitude;
-    		Vector3 position = ((Component)this).transform.position;
+    		Vector3 position = transform.position;
     		Vector3 val3 = Sweep(position, val2 * magnitude);
     		float magnitude2 = val3.magnitude;
     		if (magnitude2 > 0f)
     		{
-    			((Component)this).transform.position = position + val3;
+    			transform.position = position + val3;
     		}
     		_verticalVelocity = 0f;
     		Physics.SyncTransforms();
@@ -265,6 +220,19 @@ namespace Echoes.Painterly
     			((Behaviour)_animator).enabled = true;
     		}
     		MeasureSoleOffset();
+
+    		_myCollider = GetComponent<CapsuleCollider>();
+    		if (_myCollider == null)
+    		{
+    			_myCollider = gameObject.AddComponent<CapsuleCollider>();
+    			_myCollider.center = new Vector3(0f, 0.9f, 0f);
+    			_myCollider.radius = bodyRadius;
+    			_myCollider.height = bodyHeight;
+    		}
+    		if (!gameObject.CompareTag("Player"))
+    		{
+    			gameObject.tag = "Player";
+    		}
     	}
 
     	private void OnDestroy()
@@ -276,7 +244,7 @@ namespace Echoes.Painterly
     	{
     		if ((Object)(object)_animator == (Object)null)
     		{
-    			_animator = ((Component)this).GetComponent<Animator>();
+    			_animator = GetComponent<Animator>() ?? GetComponentInChildren<Animator>();
     		}
     		if (!((Object)(object)_animator == (Object)null))
     		{
@@ -305,6 +273,7 @@ namespace Echoes.Painterly
     		{
     			return false;
     		}
+    		_animator.ResetTrigger(_swingHash);
     		_animator.SetTrigger(_swingHash);
     		_animator.SetBool(_swingingHash, true);
     		_swingTimer = swingSeconds;
@@ -313,14 +282,7 @@ namespace Echoes.Painterly
 
     	private void MeasureSoleOffset()
     	{
-    		//IL_002f: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0035: Expected Obj, but got Unknown
-    		//IL_0054: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0059: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_006b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0070: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_00a0: Unknown result type (might be due to invalid IL or missing references)
-    		SkinnedMeshRenderer componentInChildren = ((Component)this).GetComponentInChildren<SkinnedMeshRenderer>();
+    		SkinnedMeshRenderer componentInChildren = GetComponentInChildren<SkinnedMeshRenderer>();
     		if ((Object)(object)componentInChildren == (Object)null || (Object)(object)componentInChildren.sharedMesh == (Object)null)
     		{
     			return;
@@ -331,10 +293,10 @@ namespace Echoes.Painterly
     		Vector3[] vertices = val.vertices;
     		if (vertices.Length == 0)
     		{
-    			Object.Destroy((Object)(object)val);
+    			Object.Destroy(val);
     			return;
     		}
-    		Matrix4x4 localToWorldMatrix = ((Component)componentInChildren).transform.localToWorldMatrix;
+    		Matrix4x4 localToWorldMatrix = componentInChildren.transform.localToWorldMatrix;
     		float num = float.MaxValue;
     		for (int i = 0; i < vertices.Length; i++)
     		{
@@ -344,22 +306,12 @@ namespace Echoes.Painterly
     				num = y;
     			}
     		}
-    		Object.Destroy((Object)(object)val);
-    		soleOffset = ((Component)this).transform.position.y - num;
+    		Object.Destroy(val);
+    		soleOffset = 0.0f; // Firmly grounded on ground surface
     	}
 
     	private void Update()
     	{
-    		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0005: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0008: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0017: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0021: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_005b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_005c: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0058: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0051: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0088: Unknown result type (might be due to invalid IL or missing references)
     		Vector3 val = KeyboardInput();
     		Vector3 val2 = new Vector3(ScreenMove.x, 0f, ScreenMove.y);
     		bool flag = useScreenControls && val2.sqrMagnitude > 0.0001f;
@@ -379,38 +331,52 @@ namespace Echoes.Painterly
 
     	private bool JumpPressed()
     	{
-    		return Keyboard.current?[jumpKey].wasPressedThisFrame ?? false;
+    		bool pressed = Keyboard.current?[jumpKey].wasPressedThisFrame ?? false;
+    		if (!pressed)
+    		{
+    			try { pressed = Input.GetKeyDown(KeyCode.Space); } catch { }
+    		}
+    		return pressed;
     	}
 
     	private static Vector3 KeyboardInput()
     	{
-    		//IL_0009: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_00ac: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_00c3: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_00bf: Unknown result type (might be due to invalid IL or missing references)
-    		Keyboard current = Keyboard.current;
-    		if (current == null)
-    		{
-    			return Vector3.zero;
-    		}
     		float num = 0f;
     		float num2 = 0f;
-    		if (current.aKey.isPressed || current.leftArrowKey.isPressed)
+
+    		Keyboard current = Keyboard.current;
+    		if (current != null)
     		{
-    			num--;
+    			if (current.aKey.isPressed || current.leftArrowKey.isPressed || current.qKey.isPressed)
+    			{
+    				num--;
+    			}
+    			if (current.dKey.isPressed || current.rightArrowKey.isPressed)
+    			{
+    				num++;
+    			}
+    			if (current.wKey.isPressed || current.upArrowKey.isPressed)
+    			{
+    				num2++;
+    			}
+    			if (current.sKey.isPressed || current.downArrowKey.isPressed)
+    			{
+    				num2--;
+    			}
     		}
-    		if (current.dKey.isPressed || current.rightArrowKey.isPressed)
+
+    		if (Mathf.Approximately(num, 0f) && Mathf.Approximately(num2, 0f))
     		{
-    			num++;
+    			try
+    			{
+    				if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.Q)) num--;
+    				if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) num++;
+    				if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) num2++;
+    				if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) num2--;
+    			}
+    			catch { }
     		}
-    		if (current.wKey.isPressed || current.upArrowKey.isPressed)
-    		{
-    			num2++;
-    		}
-    		if (current.sKey.isPressed || current.downArrowKey.isPressed)
-    		{
-    			num2--;
-    		}
+
     		Vector3 result = new Vector3(num, 0f, num2);
     		if (!(result.sqrMagnitude > 1f))
     		{
@@ -426,108 +392,37 @@ namespace Echoes.Painterly
     		{
     			if (kb.leftShiftKey.isPressed ||
     			    kb.rightShiftKey.isPressed ||
-    			    kb.leftCtrlKey.isPressed)
+    			    kb.rightCommandKey.isPressed ||
+    			    kb.leftCommandKey.isPressed)
     			{
     				return true;
     			}
     		}
-
-    		Gamepad pad = Gamepad.current;
-    		if (pad != null)
+    		try
     		{
-    			if (pad.leftTrigger.isPressed ||
-    			    pad.rightTrigger.isPressed ||
-    			    pad.leftStickButton.isPressed ||
-    			    pad.rightShoulder.isPressed)
-    			{
-    				return true;
-    			}
+    			if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) return true;
     		}
-
-    		if (ScreenRun)
-    		{
-    			return true;
-    		}
-
-    		return false;
+    		catch { }
+    		return ScreenRun;
     	}
 
     	private static bool KeyHeld(Key key)
     	{
-    		return Keyboard.current?[key].isPressed ?? false;
+    		Keyboard current = Keyboard.current;
+    		if (current == null)
+    		{
+    			return false;
+    		}
+    		return current[key].isPressed;
     	}
 
-    	public void Step(Vector3 wish, bool running, float dt, bool jump = false)
+    	public void Step(Vector3 wish, bool running, float dt)
     	{
-    		//IL_0036: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_003b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_008a: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0095: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_009b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_00c9: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_00ce: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_00d6: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_00db: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0190: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0192: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0197: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_01a0: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_01a2: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_01a7: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_01ac: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_01b1: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_01b3: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_01b8: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0103: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0108: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_012d: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_012f: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0135: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_013a: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_013c: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0142: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0147: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_014c: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0118: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_011d: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_01eb: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_01f0: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_01f2: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_01f7: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0225: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_029b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_02a2: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_02a8: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_02ad: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_02b1: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_02b9: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_02be: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_02c0: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_02c5: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_02ca: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_02f4: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0255: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0304: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0382: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0278: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_031e: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0397: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0398: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_039d: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_03a2: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_03b8: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_03bd: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_03c1: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_032f: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_03d4: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_03db: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_03e0: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_03e5: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_041b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0422: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0427: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_042c: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0433: Unknown result type (might be due to invalid IL or missing references)
+    		Step(wish, running, dt, false);
+    	}
+
+    	public void Step(Vector3 wish, bool running, float dt, bool jump)
+    	{
     		Bind();
     		if ((Object)(object)_animator == (Object)null)
     		{
@@ -542,18 +437,26 @@ namespace Echoes.Painterly
     		if (_swingTimer > 0f)
     		{
     			_swingTimer -= dt;
+    			wish = Vector3.zero;
+    			running = false;
     			if (_swingTimer <= 0f)
     			{
     				_swingTimer = 0f;
     				_animator.SetBool(_swingingHash, false);
     			}
     		}
+
+    		// Depenetrate from any obstacles Ari might be touching
+    		Vector3 currentPos = transform.position;
+    		Depenetrate(ref currentPos);
+    		transform.position = currentPos;
+
     		Vector3 val = new Vector3(wish.x, 0f, wish.z);
     		Camera main = Camera.main;
     		if ((Object)(object)main != (Object)null && val.sqrMagnitude > 0.0001f)
     		{
-    			Vector3 forward = ((Component)main).transform.forward;
-    			Vector3 right = ((Component)main).transform.right;
+    			Vector3 forward = main.transform.forward;
+    			Vector3 right = main.transform.right;
     			forward.y = 0f;
     			right.y = 0f;
     			if (forward.sqrMagnitude < 1E-06f)
@@ -574,30 +477,32 @@ namespace Echoes.Painterly
     		}
     		float num = (CurrentSpeed = ((!(val.sqrMagnitude > 0.0001f)) ? 0f : (running ? runSpeed : walkSpeed)));
     		Vector3 val2 = val * num;
-    		Transform transform = ((Component)this).transform;
+    		Transform t = transform;
     		Vector3 delta = val2 * dt;
-    		Vector3 val3 = Sweep(transform.position, delta);
+    		Vector3 val3 = Sweep(t.position, delta);
     		LastSweepRatio = ((delta.sqrMagnitude < 1E-08f) ? 1f : Mathf.Clamp01(val3.magnitude / delta.magnitude));
-    		Vector3 val4 = transform.position + val3;
-    		if (IsGrounded & jump)
+    		Vector3 val4 = t.position + val3;
+
+    		if (IsGrounded && jump)
     		{
     			_verticalVelocity = Mathf.Sqrt(2f * gravity * jumpHeight);
-    			_jumpPeakY = transform.position.y;
+    			_jumpPeakY = t.position.y;
     			IsGrounded = false;
     			_animator.SetTrigger(_jumpHash);
     		}
+
     		if (IsGrounded)
     		{
     			if (TryGround(val4, out var y, out _groundNormal))
     			{
     				float num3 = y + soleOffset;
-    				val4.y = Mathf.MoveTowards(transform.position.y, num3, groundFollow * dt);
+    				val4.y = Mathf.MoveTowards(t.position.y, num3, groundFollow * dt);
     			}
     		}
     		else
     		{
     			Vector3 delta2 = val2 * airControl * dt;
-    			val4 = transform.position + Sweep(transform.position, delta2);
+    			val4 = t.position + Sweep(t.position, delta2);
     			_verticalVelocity -= gravity * dt;
     			val4.y += _verticalVelocity * dt;
     			if (val4.y > _jumpPeakY)
@@ -612,21 +517,29 @@ namespace Echoes.Painterly
     				LastJumpHeight = _jumpPeakY - (y2 + soleOffset);
     			}
     		}
-    		transform.position = val4;
+
+    		// Depenetrate new position against solid objects (trees, rocks, barriers)
+    		Depenetrate(ref val4);
+
+    		// Keep clamped inside closed FrostBarrier arena
+    		ClampInsideFrostBarrier(ref val4);
+
+    		t.position = val4;
+
     		if (val.sqrMagnitude > 0.0001f)
     		{
     			Quaternion val5 = Quaternion.LookRotation(val, Vector3.up);
-    			float num4 = turnRate * dt; // Rotate in degrees per second
-    			transform.rotation = Quaternion.RotateTowards(transform.rotation, val5, num4);
+    			float num4 = turnRate * dt;
+    			t.rotation = Quaternion.RotateTowards(t.rotation, val5, num4);
     		}
     		else if (AriAnim.Talking)
     		{
-    			Vector3 val6 = AriAnim.TalkFacing - transform.position;
+    			Vector3 val6 = AriAnim.TalkFacing - t.position;
     			val6.y = 0f;
     			if (val6.sqrMagnitude > 0.0004f)
     			{
-    				float num5 = turnRate * 0.6f * dt; // Rotate in degrees per second
-    				transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(val6.normalized, Vector3.up), num5);
+    				float num5 = turnRate * 0.6f * dt;
+    				t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(val6.normalized, Vector3.up), num5);
     			}
     		}
     		_animator.SetFloat(_speedHash, CurrentSpeed);
@@ -636,17 +549,6 @@ namespace Echoes.Painterly
 
     	private void CapsuleAt(Vector3 at, out Vector3 bottom, out Vector3 top)
     	{
-    		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_000f: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0024: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_002a: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_002f: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0035: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_004a: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0050: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0055: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_006a: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_006f: Unknown result type (might be due to invalid IL or missing references)
     		float num = at.y - soleOffset;
     		bottom = new Vector3(at.x, num + bodyBottomLift + bodyRadius, at.z);
     		top = new Vector3(at.x, num + bodyHeight - bodyRadius, at.z);
@@ -658,16 +560,6 @@ namespace Echoes.Painterly
 
     	private Vector3 Sweep(Vector3 from, Vector3 delta)
     	{
-    		//IL_0034: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0037: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0038: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0045: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0046: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0042: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0065: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0066: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0067: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0062: Unknown result type (might be due to invalid IL or missing references)
     		TouchingWall = false;
     		WallName = "none";
     		delta.y = 0f;
@@ -675,68 +567,118 @@ namespace Echoes.Painterly
     		{
     			return delta;
     		}
-    		if (!Blocked(from, delta, out var _))
+
+    		Vector3 currentFrom = from;
+    		Vector3 currentDelta = delta;
+    		Vector3 acceptedMove = Vector3.zero;
+
+    		for (int iter = 0; iter < 3; iter++)
     		{
-    			return delta;
-    		}
-    		if (TryStepUp(from, delta, out var accepted))
-    		{
+    			float moveDist = currentDelta.magnitude;
+    			if (moveDist < 0.0001f) break;
+
+    			if (!Blocked(currentFrom, currentDelta, out RaycastHit hit))
+    			{
+    				acceptedMove += currentDelta;
+    				break;
+    			}
+
     			TouchingWall = true;
-    			WallName = "stepped";
-    			return accepted;
+    			if (WallName == "none" && hit.collider != null)
+    			{
+    				WallName = hit.collider.name;
+    			}
+
+    			// Check if we can step up onto it
+    			if (iter == 0 && TryStepUp(currentFrom, currentDelta, out Vector3 stepped))
+    			{
+    				acceptedMove += stepped;
+    				break;
+    			}
+
+    			// Move safely up to contact surface (skin width 2cm)
+    			float safeAdvance = Mathf.Max(0f, hit.distance - 0.02f);
+    			Vector3 advanceVec = currentDelta.normalized * safeAdvance;
+    			acceptedMove += advanceVec;
+    			currentFrom += advanceVec;
+
+    			float remainingDist = moveDist - hit.distance;
+    			if (remainingDist <= 0.001f) break;
+
+    			// Calculate tangent slide vector
+    			Vector3 normal = hit.normal;
+    			normal.y = 0f;
+    			if (normal.sqrMagnitude < 0.001f) normal = -currentDelta.normalized;
+    			normal.Normalize();
+
+    			Vector3 slideDir = Vector3.ProjectOnPlane(currentDelta.normalized, normal);
+    			slideDir.y = 0f;
+    			if (slideDir.sqrMagnitude < 0.001f) break;
+    			slideDir.Normalize();
+
+    			float slideScale = Vector3.Dot(currentDelta.normalized, slideDir);
+    			if (slideScale <= 0.001f) break;
+
+    			currentDelta = slideDir * (remainingDist * slideScale);
     		}
-    		return Slide(from, delta);
+
+    		return acceptedMove;
     	}
 
-    	private Vector3 Slide(Vector3 from, Vector3 delta)
+    	private void Depenetrate(ref Vector3 pos)
     	{
-    		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0061: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0015: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0016: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_004b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_004e: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0053: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0058: Unknown result type (might be due to invalid IL or missing references)
-    		Vector3 val = delta;
-    		for (int i = 0; i < 3; i++)
+    		if (_myCollider == null) _myCollider = GetComponent<CapsuleCollider>();
+    		if (_myCollider == null) return;
+
+    		bool wasEnabled = _myCollider.enabled;
+    		_myCollider.enabled = false;
+
+    		CapsuleAt(pos, out Vector3 bottom, out Vector3 top);
+    		int count = Physics.OverlapCapsuleNonAlloc(bottom, top, bodyRadius + 0.04f, _overlapBuffer, wallMask, QueryTriggerInteraction.Ignore);
+
+    		for (int i = 0; i < count; i++)
     		{
-    			if (val.sqrMagnitude < 1E-08f)
+    			Collider other = _overlapBuffer[i];
+    			if (other == null || other.isTrigger || other == _myCollider || other.transform == transform) continue;
+
+    			if (Physics.ComputePenetration(_myCollider, pos, transform.rotation, other, other.transform.position, other.transform.rotation, out Vector3 dir, out float dist))
     			{
-    				break;
+    				dir.y = 0f; // Only resolve horizontal penetration
+    				if (dir.sqrMagnitude > 0.0001f && dist > 0.0001f)
+    				{
+    					dir.Normalize();
+    					pos += dir * (dist + 0.015f);
+    				}
     			}
-    			if (!Blocked(from, val, out var hit))
-    			{
-    				break;
-    			}
-    			TouchingWall = true;
-    			if (WallName == "none")
-    			{
-    				WallName = ((Object)hit.collider).name;
-    			}
-    			val = Vector3.ProjectOnPlane(val, hit.normal);
     		}
-    		return val;
+
+    		_myCollider.enabled = wasEnabled;
+    	}
+
+    	private void ClampInsideFrostBarrier(ref Vector3 pos)
+    	{
+    		var barriers = Echoes.Painterly.Level2.FrostBarrier.ActiveBarriers;
+    		if (barriers != null)
+    		{
+    			for (int i = 0; i < barriers.Count; i++)
+    			{
+    				var b = barriers[i];
+    				if (b != null && b.IsClosed)
+    				{
+    					Vector3 toCenter = pos - b.transform.position;
+    					toCenter.y = 0f;
+    					float maxR = b.Radius - 0.7f;
+    					if (toCenter.magnitude > maxR && toCenter.magnitude > 0.001f)
+    					{
+    						pos = b.transform.position + toCenter.normalized * maxR + Vector3.up * pos.y;
+    					}
+    				}
+    			}
+    		}
     	}
 
     	private bool TryStepUp(Vector3 from, Vector3 delta, out Vector3 accepted)
     	{
-    		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_001a: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_001b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0026: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_002b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0030: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0032: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0033: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0040: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0041: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0042: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0055: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0078: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0079: Unknown result type (might be due to invalid IL or missing references)
     		accepted = Vector3.zero;
     		if (stepHeight <= 0f)
     		{
@@ -747,7 +689,11 @@ namespace Echoes.Painterly
     		{
     			return false;
     		}
-    		if (!TryGround(val + delta, out var y, out var _))
+    		if (!TryGround(val + delta, out var y, out var normal))
+    		{
+    			return false;
+    		}
+    		if (normal.y < minGroundSlope)
     		{
     			return false;
     		}
@@ -762,40 +708,27 @@ namespace Echoes.Painterly
 
     	private bool Blocked(Vector3 from, Vector3 delta, out RaycastHit hit)
     	{
-    		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_000b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_000c: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0015: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0023: Unknown result type (might be due to invalid IL or missing references)
     		CapsuleAt(from, out var bottom, out var top);
-    		return Physics.CapsuleCast(bottom, top, bodyRadius, delta.normalized, out hit, delta.magnitude, (wallMask), (QueryTriggerInteraction)1);
+    		bool wasEnabled = false;
+    		if (_myCollider != null)
+    		{
+    			wasEnabled = _myCollider.enabled;
+    			_myCollider.enabled = false;
+    		}
+    		bool result = Physics.CapsuleCast(bottom, top, bodyRadius, delta.normalized, out hit, delta.magnitude, wallMask, QueryTriggerInteraction.Ignore);
+    		if (_myCollider != null)
+    		{
+    			_myCollider.enabled = wasEnabled;
+    		}
+    		return result;
     	}
 
     	private bool TryGround(Vector3 at, out float y, out Vector3 normal)
     	{
-    		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_000c: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0011: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0016: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_001b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_001c: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0030: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0087: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_008f: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0094: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0044: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0059: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0067: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_006c: Unknown result type (might be due to invalid IL or missing references)
     		Vector3 val = at + Vector3.up * groundProbe;
-    		RaycastHit val2 = default;
-    		for (int i = 0; i < 4; i++)
+    		RaycastHit val2;
+    		if (Physics.Raycast(val, Vector3.down, out val2, groundProbe * 2.5f, groundMask, QueryTriggerInteraction.Ignore))
     		{
-    			if (!Physics.Raycast(val, Vector3.down, out val2, groundProbe * 2f, (groundMask), (QueryTriggerInteraction)1))
-    			{
-    				break;
-    			}
     			if (val2.normal.y >= minGroundSlope)
     			{
     				y = val2.point.y;
@@ -812,12 +745,6 @@ namespace Echoes.Painterly
 
     	public AriMover()
     	{
-    		//IL_002e: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0033: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_00c9: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_00ce: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0128: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_012d: Unknown result type (might be due to invalid IL or missing references)
     	}
     }
 }

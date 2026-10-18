@@ -1,0 +1,7 @@
+{
+  "tool": "get_serialized_fields",
+  "args": {
+    "target": "GlobalObjectId_V1-2-b35165b19864ff744ab00867a268f63e-1453521815193686697-0",
+    "component": "CharacterController"
+  }
+}

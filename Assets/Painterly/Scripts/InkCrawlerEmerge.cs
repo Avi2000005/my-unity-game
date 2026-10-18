@@ -1,3 +1,4 @@
+#pragma warning disable CS0414
 using UnityEngine;
 
 namespace Echoes.Painterly

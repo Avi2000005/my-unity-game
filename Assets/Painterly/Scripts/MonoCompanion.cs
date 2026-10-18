@@ -774,15 +774,11 @@ namespace Echoes.Painterly
     		//IL_0070: Unknown result type (might be due to invalid IL or missing references)
     		//IL_0080: Unknown result type (might be due to invalid IL or missing references)
     		RaycastHit val = default;
-    		if (walkOnGround && Physics.Raycast(t.position + Vector3.up * 0.6f, Vector3.down, out val, groundProbe, -1, (QueryTriggerInteraction)1))
+    		if (walkOnGround && Physics.Raycast(t.position + Vector3.up * 1.5f, Vector3.down, out val, groundProbe + 2.0f, -1, (QueryTriggerInteraction)1))
     		{
-    			float num = t.position.y - val.point.y;
-    			if (!(num < 0f) && !(num > groundTolerance))
-    			{
-    				Vector3 position = t.position;
-    				position.y = val.point.y;
-    				t.position = position;
-    			}
+    			Vector3 position = t.position;
+    			position.y = val.point.y + 0.28f;
+    			t.position = position;
     		}
     	}
 

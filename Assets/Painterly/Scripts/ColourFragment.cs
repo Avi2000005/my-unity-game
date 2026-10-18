@@ -1,3 +1,4 @@
+#pragma warning disable CS0414
 using UnityEngine;
 
 namespace Echoes.Painterly
@@ -14,10 +15,10 @@ namespace Echoes.Painterly
 
         [Header("Words")]
         [SerializeField]
-        private string promptText = "[E] Take the Blue Fragment";
+        private string promptText = "Press E to take that fragment";
 
         [SerializeField]
-        private string carriedText = "Mono: You got the Blue Fragment! Bring it to the fountain!";
+        private string carriedText = "Mono: You got the Red Fragment! Bring it to the fountain!";
 
         [SerializeField]
         private string pickupLineId = "beat6.take";
@@ -52,7 +53,7 @@ namespace Echoes.Painterly
         private Vector3 _spot;
         private bool _shown = true;
 
-        public string Prompt => promptText;
+        public string Prompt => "Press E to take that fragment";
         public float Range => range;
         public Transform At => transform;
 
@@ -83,7 +84,21 @@ namespace Echoes.Painterly
             if (_visual != null)
             {
                 _glow = _visual.GetComponentsInChildren<Renderer>(true);
+                for (int i = 0; i < _glow.Length; i++)
+                {
+                    if (_glow[i] != null && _glow[i].material != null)
+                    {
+                        if (_glow[i].material.HasProperty("_BaseColor"))
+                            _glow[i].material.SetColor("_BaseColor", new Color(0.95f, 0.18f, 0.22f, 1f));
+                        if (_glow[i].material.HasProperty("_EmissionColor"))
+                        {
+                            _glow[i].material.EnableKeyword("_EMISSION");
+                            _glow[i].material.SetColor("_EmissionColor", new Color(1.5f, 0.25f, 0.3f, 1f));
+                        }
+                    }
+                }
             }
+            EnsureRedLight();
             _spot = transform.position;
 
             Show(!startsHidden);
@@ -126,11 +141,28 @@ namespace Echoes.Painterly
             }
         }
 
+        private void EnsureRedLight()
+        {
+            Light ptLight = GetComponentInChildren<Light>(true);
+            if (ptLight == null)
+            {
+                GameObject lightObj = new GameObject("RedFragmentPointLight");
+                lightObj.transform.SetParent(transform, false);
+                lightObj.transform.localPosition = new Vector3(0f, 0.45f, 0f);
+                ptLight = lightObj.AddComponent<Light>();
+            }
+            ptLight.type = LightType.Point;
+            ptLight.color = new Color(1f, 0.2f, 0.25f);
+            ptLight.range = 6.0f;
+            ptLight.intensity = 3.5f;
+            ptLight.enabled = true;
+        }
+
         private void CreateBeacon()
         {
             if (_beacon != null) return;
             _beacon = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            _beacon.name = "WaterFragmentSkyBeacon";
+            _beacon.name = "RedFragmentSkyBeacon";
             _beacon.transform.SetParent(transform, false);
             _beacon.transform.localPosition = new Vector3(0f, 9f, 0f);
             _beacon.transform.localScale = new Vector3(0.45f, 9f, 0.45f);
@@ -145,7 +177,7 @@ namespace Echoes.Painterly
                 if (s != null)
                 {
                     Material m = new Material(s);
-                    m.color = new Color(0.18f, 0.72f, 1f, 0.65f);
+                    m.color = new Color(1f, 0.2f, 0.25f, 0.65f);
                     r.material = m;
                 }
             }
@@ -189,6 +221,9 @@ namespace Echoes.Painterly
             {
                 _beacon.SetActive(false);
             }
+            Light ptLight = GetComponentInChildren<Light>(true);
+            if (ptLight != null) ptLight.enabled = false;
+
             AriHudOverlay.CarryingFragment = true;
             BrushStrokeFx.Spawn(transform.position, Vector3.up, 1.2f);
 
@@ -202,14 +237,14 @@ namespace Echoes.Painterly
 
             if (_mono != null)
             {
-                _mono.SayDirect("You got the water fragment! Quick, bring it to the fountain and fix it there!");
+                _mono.SayDirect("You got the red fragment! Quick, bring it to the fountain and fix it there!");
             }
 
-            BeatPrompt.Show("Objective: Bring the Blue Water Fragment to the fountain!", 5f);
+            BeatPrompt.Show("Objective: Bring the Red Fragment to the fountain!", 5f);
 
             if (log)
             {
-                Debug.Log("[Echoes] Blue fragment picked up! Carry it to the fountain.");
+                Debug.Log("[Echoes] Red fragment picked up! Carry it to the fountain.");
             }
         }
 

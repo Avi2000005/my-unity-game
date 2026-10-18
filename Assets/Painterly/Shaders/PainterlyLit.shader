@@ -1,4 +1,4 @@
-// PainterlyLit — URP Lit with a runtime "color restore" channel.
+﻿// PainterlyLit â€” URP Lit with a runtime "color restore" channel.
 //
 // Echoes of the Forgotten Painter: the world starts colorless. This shader adds
 // a single _ColorRestore value (0 = grey, 1 = full colour) that can be driven
@@ -10,7 +10,7 @@
 //
 // BATCHING: _ColorRestore and _RestoreBoost live inside UnityPerMaterial, via the
 // PainterlyLitInput.hlsl fork. That keeps the shader GPU Resident Drawer /
-// BatchRendererGroup compatible, which a separate constant buffer would not — GRD
+// BatchRendererGroup compatible, which a separate constant buffer would not â€” GRD
 // is enabled by default in Unity 6 and rejects any material property found outside
 // UnityPerMaterial.
 //
@@ -267,7 +267,7 @@ Shader "Echoes/PainterlyLit"
         }
 
         // ------------------------------------------------------------------
-        //  DepthNormals — keeps SSAO and normal reconstruction correct
+        //  DepthNormals â€” keeps SSAO and normal reconstruction correct
         Pass
         {
             Name "DepthNormals"
@@ -293,7 +293,7 @@ Shader "Echoes/PainterlyLit"
         }
 
         // ------------------------------------------------------------------
-        //  Meta — bakes albedo into lightmaps
+        //  Meta â€” bakes albedo into lightmaps
         Pass
         {
             Name "Meta"
@@ -324,3 +324,4 @@ Shader "Echoes/PainterlyLit"
 
     FallBack "Universal Render Pipeline/Lit"
 }
+

@@ -112,6 +112,15 @@ namespace Echoes.Painterly
     		float num3 = Mathf.Lerp(0.28f, 1f, 1f - (1f - num) * (1f - num));
     		((Component)this).transform.localScale = Vector3.one * (_radius * 2f * num3);
     		float num4 = 0.92f * (1f - num2) * (1f - num2);
+    		if (_renderer == null)
+    		{
+    			_renderer = GetComponent<Renderer>();
+    			if (_renderer == null)
+    			{
+    				Expire();
+    				return;
+    			}
+    		}
     		if (_block == null)
     		{
     			_block = new MaterialPropertyBlock();

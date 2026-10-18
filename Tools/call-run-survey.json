@@ -1,0 +1,7 @@
+{
+  "tool": "eval",
+  "args": {
+    "code": "SwingClipSurvey.Run(); return System.IO.File.ReadAllText(\"Temp/swing_survey.txt\");",
+    "timeout": 15000
+  }
+}

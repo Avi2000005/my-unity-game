@@ -1,0 +1,7 @@
+{
+  "tool": "eval",
+  "args": {
+    "code": "var sb = new System.Text.StringBuilder();\nvar smrs = UnityEngine.Object.FindObjectsByType<UnityEngine.SkinnedMeshRenderer>(UnityEngine.FindObjectsSortMode.None);\nsb.AppendLine($\"Total SkinnedMeshRenderers: {smrs.Length}\");\nforeach (var smr in smrs) {\n    sb.AppendLine($\"SMR on '{smr.gameObject.name}', root='{smr.transform.root.name}', pos={smr.transform.position}, mesh={smr.sharedMesh?.name}, parent={smr.transform.parent?.name}\");\n}\nreturn sb.ToString();",
+    "timeout": 15000
+  }
+}

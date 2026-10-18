@@ -1,3 +1,4 @@
+#pragma warning disable CS0414
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -32,6 +33,8 @@ namespace Echoes.Painterly
         [SerializeField]
         private float cardWidth = 0.75f;
 
+        public float PromptWidth => promptWidth;
+        public float CardWidth => cardWidth;
         private float MaxBlockHeight => (float)Screen.height * BeatText.MaxBlockFraction;
 
         private void Update()
@@ -146,7 +149,7 @@ namespace Echoes.Painterly
             GUIContent content = new GUIContent(current);
             Vector2 textSize = _pillStyle.CalcSize(content);
 
-            float pillWidth = Mathf.Min(textSize.x + 36f, (float)Screen.width * 0.85f);
+            float pillWidth = Mathf.Min(textSize.x + 36f, (float)Screen.width * promptWidth);
             float pillHeight = textSize.y + 16f;
 
             float x = ((float)Screen.width - pillWidth) * 0.5f;

@@ -1,3 +1,4 @@
+#pragma warning disable CS0414
 // Level 1 Intro Sequence & Controls Tutorial
 using System.Collections.Generic;
 using UnityEngine;
@@ -34,6 +35,8 @@ namespace Echoes.Painterly
         private bool _testedLook = false;
 
         public bool AllTested => _testedMove && _testedRun && _testedJump && _testedBrush && _testedInteract && _testedLook;
+        public string IntroText => introText;
+        public string IntroPrompt => introPrompt;
 
         // Legacy serialized fields preserved for scene backwards compatibility
         [Header("The introduction")]

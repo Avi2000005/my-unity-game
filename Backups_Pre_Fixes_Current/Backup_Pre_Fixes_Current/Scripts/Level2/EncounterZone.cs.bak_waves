@@ -1,0 +1,286 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Echoes.Painterly.Level2
+{
+    /// <summary>
+    /// EncounterZone - manages arena encounters with trigger volume,
+    /// waves, configurable spawn points, alive count, and clean death resets.
+    /// Spawns high-detail textured Ink Crawlers, sets up colliders and health,
+    /// and manages the frost barrier and reward fragments.
+    /// </summary>
+    [AddComponentMenu("Echoes/Level 2/Encounter Zone")]
+    public class EncounterZone : MonoBehaviour
+    {
+        [Header("Spawn Settings")]
+        [SerializeField] private GameObject crawlerPrefab;
+        [SerializeField] private int crawlerCount = 3;
+        [SerializeField] private int waveCount = 1;
+        [SerializeField] private float waveBreakSeconds = 2.0f;
+        [SerializeField] private float triggerRadius = 15f;
+        [SerializeField] private float spawnRingRadius = 6f;
+        [SerializeField] private Transform[] customSpawnPoints;
+
+        [Header("References")]
+        [SerializeField] private FrostBarrier barrier;
+        [SerializeField] private FragmentPickup rewardFragment;
+        [SerializeField] private int checkpointIndex = 1;
+
+        // Public state
+        public bool IsCleared { get; private set; }
+        public bool IsActive  { get; private set; }
+        public int  CurrentWave { get; private set; } = 0;
+        public int  TotalWaves => waveCount;
+        public int  AliveCount => _aliveEnemies.Count;
+
+        public static event System.Action<int> OnEncounterCleared;
+
+        // Private state
+        private readonly List<GameObject> _aliveEnemies = new List<GameObject>();
+        private Transform _player;
+        private Coroutine _waveCoroutine;
+
+        private void Awake()
+        {
+            if (barrier == null) barrier = GetComponentInChildren<FrostBarrier>();
+            if (crawlerPrefab == null) crawlerPrefab = Resources.Load<GameObject>("InkCrawlerL2");
+        }
+
+        private void Start()
+        {
+            GameObject ari = GameObject.Find("Ari");
+            if (ari != null) _player = ari.transform;
+
+            if (rewardFragment != null) rewardFragment.gameObject.SetActive(false);
+        }
+
+        private void Update()
+        {
+            if (IsCleared || IsActive) return;
+
+            if (_player != null && Vector3.Distance(transform.position, _player.position) <= triggerRadius)
+            {
+                StartEncounter();
+            }
+        }
+
+        public void StartEncounter()
+        {
+            if (IsCleared || IsActive) return;
+
+            InkCrawlerL2AI.ResetAggro();
+            IsActive = true;
+            CurrentWave = 0;
+
+            if (barrier != null) barrier.Close();
+
+            SpawnNextWave();
+        }
+
+        private void SpawnNextWave()
+        {
+            CurrentWave++;
+            _aliveEnemies.Clear();
+
+            if (crawlerPrefab == null)
+            {
+                crawlerPrefab = Resources.Load<GameObject>("InkCrawlerL2");
+            }
+
+            Material crawlerMat = Resources.Load<Material>("Cast_InkCrawler");
+            RuntimeAnimatorController animCtrl = Resources.Load<RuntimeAnimatorController>("InkCrawlerController");
+
+            int count = crawlerCount;
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 spawnPos;
+                if (customSpawnPoints != null && customSpawnPoints.Length > 0)
+                {
+                    Transform pt = customSpawnPoints[i % customSpawnPoints.Length];
+                    spawnPos = pt != null ? pt.position : GetRingPosition(i, count);
+                }
+                else
+                {
+                    spawnPos = GetRingPosition(i, count);
+                }
+
+                GameObject crawlerObj;
+                if (crawlerPrefab != null)
+                {
+                    crawlerObj = Instantiate(crawlerPrefab, spawnPos,
+                        Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+                }
+                else
+                {
+                    crawlerObj = CreateTexturedCrawlerPlaceholder(spawnPos, crawlerMat);
+                }
+
+                crawlerObj.name = $"InkCrawler_W{CurrentWave}_{i + 1}";
+
+                // Ensure textures and materials are properly applied and full color restore is on
+                if (crawlerMat != null)
+                {
+                    foreach (var rend in crawlerObj.GetComponentsInChildren<Renderer>(true))
+                    {
+                        if (rend.sharedMaterial == null || rend.sharedMaterial.name.Contains("Default") || rend.sharedMaterial.name.Contains("Lit"))
+                        {
+                            rend.material = crawlerMat;
+                        }
+                        if (rend.material != null && rend.material.HasProperty("_ColorRestore"))
+                        {
+                            rend.material.SetFloat("_ColorRestore", 1.0f);
+                        }
+                    }
+                }
+
+                // Ensure Animator has controller
+                Animator anim = crawlerObj.GetComponentInChildren<Animator>();
+                if (anim != null && anim.runtimeAnimatorController == null && animCtrl != null)
+                {
+                    anim.runtimeAnimatorController = animCtrl;
+                }
+
+                // Ensure collider
+                if (crawlerObj.GetComponent<Collider>() == null)
+                {
+                    CapsuleCollider col = crawlerObj.AddComponent<CapsuleCollider>();
+                    col.center = new Vector3(0f, 0.5f, 0f);
+                    col.radius = 0.45f;
+                    col.height = 1.0f;
+                }
+
+                // Ensure components
+                var hp = crawlerObj.GetComponent<HealthSystem>() ?? crawlerObj.AddComponent<HealthSystem>();
+                hp.SetMaxHealth(30);
+
+                var ai = crawlerObj.GetComponent<InkCrawlerL2AI>() ?? crawlerObj.AddComponent<InkCrawlerL2AI>();
+                ai.SetSlot(i);
+
+                _aliveEnemies.Add(crawlerObj);
+
+                GameObject captured = crawlerObj;
+                hp.OnDied += () => HandleEnemyDied(captured);
+            }
+        }
+
+        private Vector3 GetRingPosition(int index, int total)
+        {
+            float angle = (index * (360f / Mathf.Max(1, total))) * Mathf.Deg2Rad;
+            return transform.position + new Vector3(Mathf.Cos(angle) * spawnRingRadius, 0.1f, Mathf.Sin(angle) * spawnRingRadius);
+        }
+
+        private GameObject CreateTexturedCrawlerPlaceholder(Vector3 pos, Material crawlerMat)
+        {
+            GameObject crawlerObj = new GameObject("InkCrawler");
+            crawlerObj.transform.position = pos;
+
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            visual.name = "Visual";
+            visual.transform.SetParent(crawlerObj.transform, false);
+            visual.transform.localPosition = new Vector3(0f, 0.4f, 0f);
+            visual.transform.localScale = new Vector3(0.9f, 0.55f, 1.1f);
+            visual.transform.localRotation = Quaternion.Euler(70f, 0f, 0f);
+
+            Renderer rend = visual.GetComponent<Renderer>();
+            if (rend != null)
+            {
+                if (crawlerMat != null)
+                {
+                    rend.material = crawlerMat;
+                }
+                else
+                {
+                    Shader s = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                    rend.material = new Material(s);
+                    rend.material.color = new Color(0.08f, 0.08f, 0.12f);
+                }
+            }
+            return crawlerObj;
+        }
+
+        private void HandleEnemyDied(GameObject enemy)
+        {
+            _aliveEnemies.Remove(enemy);
+            if (_aliveEnemies.Count <= 0 && IsActive)
+            {
+                if (CurrentWave < waveCount)
+                {
+                    if (_waveCoroutine != null) StopCoroutine(_waveCoroutine);
+                    _waveCoroutine = StartCoroutine(WaveBreakRoutine());
+                }
+                else
+                {
+                    ClearEncounter();
+                }
+            }
+        }
+
+        private IEnumerator WaveBreakRoutine()
+        {
+            yield return new WaitForSeconds(waveBreakSeconds);
+            if (IsActive && !IsCleared)
+            {
+                SpawnNextWave();
+            }
+        }
+
+        private void ClearEncounter()
+        {
+            IsActive = false;
+            IsCleared = true;
+
+            if (barrier != null) barrier.Open();
+
+            if (rewardFragment != null)
+            {
+                rewardFragment.gameObject.SetActive(true);
+                // Burst effect around newly revealed fragment
+                BrushStrokeFx.Spawn(rewardFragment.transform.position, Vector3.up, 2.5f);
+            }
+
+            CheckpointManagerL2.SetCheckpoint(checkpointIndex);
+            OnEncounterCleared?.Invoke(checkpointIndex);
+
+            if (ObjectiveManager.Instance != null)
+            {
+                ObjectiveManager.Instance.TriggerAmbush1Cleared();
+            }
+        }
+
+        public void ResetForDeath()
+        {
+            if (IsCleared) return;
+
+            InkCrawlerL2AI.ResetAggro();
+
+            if (_waveCoroutine != null)
+            {
+                StopCoroutine(_waveCoroutine);
+                _waveCoroutine = null;
+            }
+
+            for (int i = _aliveEnemies.Count - 1; i >= 0; i--)
+            {
+                if (_aliveEnemies[i] == null) continue;
+                var ai = _aliveEnemies[i].GetComponent<InkCrawlerL2AI>();
+                if (ai != null) ai.ForceKillSilent();
+                else Destroy(_aliveEnemies[i]);
+            }
+            _aliveEnemies.Clear();
+
+            if (barrier != null) barrier.Open();
+
+            IsActive = false;
+            CurrentWave = 0;
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = new Color(0.2f, 0.7f, 1f, 0.3f);
+            Gizmos.DrawWireSphere(transform.position, triggerRadius);
+            Gizmos.color = new Color(1f, 0.6f, 0.1f, 0.25f);
+            Gizmos.DrawWireSphere(transform.position, spawnRingRadius);
+        }
+    }
+}

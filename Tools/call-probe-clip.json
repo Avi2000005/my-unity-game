@@ -1,0 +1,7 @@
+{
+  "tool": "eval",
+  "args": {
+    "code": "var clip = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.AnimationClip>(\"Assets/Art/L1/Ari_MagicAttack.fbx\");\nif (clip == null) return \"Clip not found\";\nreturn $\"Clip length: {clip.length}s, frameRate: {clip.frameRate}, wrapMode: {clip.wrapMode}\";",
+    "timeout": 10000
+  }
+}

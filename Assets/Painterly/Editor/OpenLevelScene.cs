@@ -8,8 +8,26 @@ using UnityEngine.SceneManagement;
 namespace Echoes.Painterly.EditorTools
 {
 
+    [InitializeOnLoad]
     public static class OpenLevelScene
     {
+        static OpenLevelScene()
+        {
+            EditorApplication.delayCall += EnsureLevel1Open;
+        }
+
+        private static void EnsureLevel1Open()
+        {
+            if (EditorApplication.isPlaying) return;
+            Scene active = SceneManager.GetActiveScene();
+            if (active.path != "Assets/Scenes/SampleScene.unity")
+            {
+                EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity", OpenSceneMode.Single);
+                Debug.Log("[Echoes] Switched to Level 1: Assets/Scenes/SampleScene.unity");
+            }
+            Run();
+        }
+
     	private const string ScenePath = "Assets/Scenes/SampleScene.unity";
 
     	private const string Report = "Temp/open_scene.txt";
@@ -87,7 +105,35 @@ namespace Echoes.Painterly.EditorTools
     	private static void Finish(StringBuilder sb)
     	{
     		File.WriteAllText(Path.Combine(Directory.GetCurrentDirectory(), "Temp/open_scene.txt"), sb.ToString());
-    		Debug.Log((object)"[Echoes] scene opened — see Temp/open_scene.txt");
+    		Debug.Log((object)"[Echoes] scene opened - see Temp/open_scene.txt");
+    	}
+
+    	[MenuItem("Tools/Echoes/Play Level 1 Immediately", priority = 98)]
+    	public static void PlayLevel1Directly()
+    	{
+    		if (!EditorApplication.isPlaying)
+    		{
+    			EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity", OpenSceneMode.Single);
+    			EditorApplication.isPlaying = true;
+    		}
+    	}
+
+    	[MenuItem("Tools/Echoes/Open Level 2 Scene", priority = 100)]
+    	public static void OpenLevel2()
+    	{
+    		if (EditorApplication.isPlaying) return;
+    		EditorSceneManager.OpenScene("Assets/Scenes/Level2.unity", OpenSceneMode.Single);
+    		Debug.Log("[Echoes] Opened Level 2 Scene: Assets/Scenes/Level2.unity");
+    	}
+
+    	[MenuItem("Tools/Echoes/Play Level 2 Immediately", priority = 101)]
+    	public static void PlayLevel2Directly()
+    	{
+    		if (!EditorApplication.isPlaying)
+    		{
+    			EditorSceneManager.OpenScene("Assets/Scenes/Level2.unity", OpenSceneMode.Single);
+    			EditorApplication.isPlaying = true;
+    		}
     	}
     }
 }

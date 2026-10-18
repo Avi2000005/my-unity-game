@@ -1,0 +1,6 @@
+{
+  "tool": "open_scene",
+  "args": {
+    "path": "Assets/Scenes/Level3.unity"
+  }
+}

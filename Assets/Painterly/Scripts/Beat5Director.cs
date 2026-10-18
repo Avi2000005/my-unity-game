@@ -1,3 +1,4 @@
+#pragma warning disable CS0414
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -223,11 +224,11 @@ namespace Echoes.Painterly
                 Now = Phase.Rising;
                 BeginEntrance();
 
-                BeatPrompt.Show("⚠️ INK CRAWLERS! Hold [SHIFT] to sprint fast and avoid their attacks! Reach the water fragment!", 7f);
+                BeatPrompt.Show("⚠️ INK CRAWLERS! Hold [SHIFT] to sprint fast and avoid their attacks! Reach the red fragment!", 7f);
 
                 if (mono != null)
                 {
-                    mono.SayDirect("Watch out Ari! Ink Crawlers sent by the Color Thief! You cannot hurt them with color yet — hold SHIFT to sprint fast and dodge their attacks! Get the water fragment!");
+                    mono.SayDirect("Watch out Ari! Ink Crawlers sent by the Color Thief! You cannot hurt them with color yet — hold SHIFT to sprint fast and dodge their attacks! Get the red fragment!");
                 }
 
                 if (log)
@@ -245,7 +246,7 @@ namespace Echoes.Painterly
             if (BeatStarted && !_saidFragmentHint && Seconds >= 3.5f)
             {
                 _saidFragmentHint = true;
-                BeatPrompt.Show("Mono: Ari! Look near the wall — I see a blue fragment glowing!", 4.5f);
+                BeatPrompt.Show("Mono: Ari! Look near the wall — I see a red fragment glowing!", 4.5f);
             }
 
             Commentary();
@@ -262,6 +263,7 @@ namespace Echoes.Painterly
             {
                 if (crawlers[i] == null) continue;
                 InkCrawler c = crawlers[i];
+                c.SetSlot(i);
                 InkCrawlerEmerge e = c.GetComponent<InkCrawlerEmerge>();
                 if (e != null)
                 {

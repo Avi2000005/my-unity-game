@@ -143,6 +143,9 @@ namespace Echoes.Painterly
         private bool _victoryMode;
         private Vector3 _victoryCenter;
         private float _victoryTimer;
+        private float _victoryTargetPitch = 25f;
+        private float _victoryTargetDistance = 18f;
+        private float _victoryRotateSpeed = 12f;
 
         public bool IsGuiding => _guiding;
         public bool IsVictoryCinematic => _victoryMode;
@@ -213,6 +216,16 @@ namespace Echoes.Painterly
                 return;
             }
 
+            if (Echoes.Painterly.Level3.ModeSwitcher.Instance != null)
+            {
+                if (Cursor.lockState != CursorLockMode.None)
+                {
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                }
+                return;
+            }
+
             Mouse m = Mouse.current;
             if (lockCursorOnClick && m != null)
             {
@@ -248,15 +261,15 @@ namespace Echoes.Painterly
         private void VictoryStep(float dt)
         {
             _victoryTimer += dt;
-            // Majestic high panoramic view of the colorful village
-            _pitch = Mathf.MoveTowards(_pitch, 22f, 16f * dt);
-            // Pull back for wide view of village
-            _distance = Mathf.MoveTowards(_distance, 11f, 2.2f * dt);
+            // Majestic high panoramic view of the colorful world
+            _pitch = Mathf.MoveTowards(_pitch, _victoryTargetPitch, 16f * dt);
+            // Pull back for wide panoramic view of whole area
+            _distance = Mathf.MoveTowards(_distance, _victoryTargetDistance, 3.5f * dt);
             // Continuous 360 degree flyaround showcase
-            _yaw = (_yaw + 24f * dt) % 360f;
+            _yaw = (_yaw + _victoryRotateSpeed * dt) % 360f;
 
-            // Center pivot around the restored fountain
-            Vector3 center = _victoryCenter + Vector3.up * 1.5f;
+            // Center pivot around the focal point
+            Vector3 center = _victoryCenter + Vector3.up * 2.2f;
             _pivot = Vector3.Lerp(_pivot, center, 2f * dt);
         }
 
@@ -272,11 +285,17 @@ namespace Echoes.Painterly
 
         private void ReadMouse()
         {
+            if (Echoes.Painterly.Level3.ModeSwitcher.Instance != null && Echoes.Painterly.Level3.ModeSwitcher.Instance.IsPuzzleMode)
+            {
+                return;
+            }
+
             Mouse current = Mouse.current;
             if (current == null) return;
 
+            bool isL3 = Echoes.Painterly.Level3.ModeSwitcher.Instance != null;
             bool isLocked = Cursor.lockState == CursorLockMode.Locked;
-            bool isDragging = current.rightButton.isPressed || current.leftButton.isPressed || current.middleButton.isPressed;
+            bool isDragging = current.rightButton.isPressed || current.middleButton.isPressed || (!isL3 && current.leftButton.isPressed);
 
             // Check if Alt or Right Mouse Button (classic BGMI/Free Fire Free Look eye key) is held
             Keyboard kb = Keyboard.current;
@@ -402,11 +421,14 @@ namespace Echoes.Painterly
             }
         }
 
-        public void StartVictoryCinematic(Vector3 focalPoint)
+        public void StartVictoryCinematic(Vector3 focalPoint, float targetDistance = 18f, float targetPitch = 25f, float rotateSpeed = 12f)
         {
             _victoryMode = true;
             _victoryCenter = focalPoint;
             _victoryTimer = 0f;
+            _victoryTargetDistance = targetDistance;
+            _victoryTargetPitch = targetPitch;
+            _victoryRotateSpeed = rotateSpeed;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             if (target != null)
@@ -414,13 +436,18 @@ namespace Echoes.Painterly
                 AriMover mover = target.GetComponent<AriMover>();
                 if (mover != null) mover.Frozen = true;
             }
-            Debug.Log("[Echoes] Victory cinematic camera started: rotating 360 around the village!");
+            Debug.Log($"[Echoes] Victory cinematic camera started: rotating 360 around restored area from {targetDistance}m!");
         }
 
         public void ResetVictoryCinematic()
         {
             _victoryMode = false;
             _victoryTimer = 0f;
+            if (target != null)
+            {
+                AriMover mover = target.GetComponent<AriMover>();
+                if (mover != null) mover.Frozen = false;
+            }
         }
 
         public void Guide(Vector3 interest, float height = 1.8f, float extraMetres = 2.5f)

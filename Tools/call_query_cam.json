@@ -1,0 +1,6 @@
+{
+  "tool": "search",
+  "args": {
+    "query": "Main Camera t:GameObject"
+  }
+}

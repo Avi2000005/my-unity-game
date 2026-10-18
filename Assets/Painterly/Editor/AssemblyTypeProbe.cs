@@ -21,13 +21,13 @@ public static class AssemblyTypeProbe
             // Assembly-CSharp. Asking the question that way returns 1792 Unity
             // types and reports every one of the game's own classes as absent,
             // which is a confident and completely wrong answer.
-            Assembly asm = System.AppDomain.CurrentDomain.GetAssemblies()
+            Assembly asm = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies()
                 .FirstOrDefault(a => a.GetName().Name == "Assembly-CSharp");
 
             if (asm == null)
             {
                 sb.AppendLine("Assembly-CSharp is NOT LOADED. Assemblies that do:");
-                foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies())
+                foreach (var a in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
                     if (a.GetName().Name.IndexOf("Assembly",
                                                  System.StringComparison.Ordinal) >= 0)
                         sb.AppendLine("  " + a.GetName().Name);
@@ -35,7 +35,7 @@ public static class AssemblyTypeProbe
             }
 
             sb.AppendLine("Assembly-CSharp is " + asm.FullName);
-            sb.AppendLine("  at " + asm.Location);
+            sb.AppendLine("  at " + asm.GetLoadedAssemblyPath());
 
             var all = asm.GetTypes();
             sb.AppendLine("  holds " + all.Length + " types");

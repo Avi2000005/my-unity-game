@@ -1,0 +1,83 @@
+using UnityEngine;
+
+namespace Echoes.Painterly.Level2
+{
+    [AddComponentMenu("Echoes/Level 2/Blue Splash Projectile")]
+    public class BlueSplashProjectile : MonoBehaviour
+    {
+        private float _speed = 18f;
+        private float _maxRange = 12f;
+        private int _damage = 10;
+        private Vector3 _startPosition;
+        private Vector3 _direction;
+        private bool _hasHit;
+
+        public static System.Action<Vector3, bool> OnAnySplashHit; // hitPoint, isEnemy
+
+        public void Initialize(Vector3 direction, float speed, float range, int damage)
+        {
+            _direction = direction.normalized;
+            _speed = speed;
+            _maxRange = range;
+            _damage = damage;
+            _startPosition = transform.position;
+            transform.forward = _direction;
+        }
+
+        private void Update()
+        {
+            if (_hasHit) return;
+
+            float step = _speed * Time.deltaTime;
+            Vector3 nextPos = transform.position + _direction * step;
+
+            // Spherecast / Raycast for collision detection
+            if (Physics.SphereCast(transform.position, 0.35f, _direction, out RaycastHit hit, step, ~0, QueryTriggerInteraction.Ignore))
+            {
+                // Ignore player
+                if (!hit.collider.CompareTag("Player") && !hit.collider.GetComponentInParent<AriMover>())
+                {
+                    Hit(hit.collider, hit.point);
+                    return;
+                }
+            }
+
+            transform.position = nextPos;
+
+            // Range check
+            if (Vector3.Distance(_startPosition, transform.position) >= _maxRange)
+            {
+                BurstAndDestroy(transform.position, false);
+            }
+        }
+
+        private void Hit(Collider other, Vector3 hitPoint)
+        {
+            _hasHit = true;
+
+            HealthSystem health = other.GetComponentInParent<HealthSystem>();
+            bool isEnemy = health != null;
+
+            if (health != null)
+            {
+                health.TakeDamage(_damage, hitPoint);
+            }
+
+            BurstAndDestroy(hitPoint, isEnemy);
+        }
+
+        private void BurstAndDestroy(Vector3 point, bool isEnemy)
+        {
+            _hasHit = true;
+            OnAnySplashHit?.Invoke(point, isEnemy);
+            SpawnSplashParticles(point);
+            Destroy(gameObject);
+        }
+
+        private void SpawnSplashParticles(Vector3 point)
+        {
+            // Spawn dynamic blue splash burst effect
+            BrushStrokeFx.Spawn(point, Vector3.up, 1.2f);
+        }
+    }
+}

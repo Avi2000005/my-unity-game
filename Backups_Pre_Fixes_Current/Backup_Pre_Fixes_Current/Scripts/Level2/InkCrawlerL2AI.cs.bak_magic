@@ -1,0 +1,565 @@
+using UnityEngine;
+
+namespace Echoes.Painterly.Level2
+{
+    /// <summary>
+    /// Level 2 Ink Crawler AI.
+    /// HP 30 (3 hits from Blue Splash at 10 damage each).
+    /// Combat Design:
+    /// 1. Initially dormant / passive in Idle state until Ari lands the FIRST successful attack.
+    /// 2. Once awakened, walks deliberately towards Ari at a readable spider-like pace (~2.0 m/s, Crawler_Walk clip).
+    /// 3. Approaches into distinct surround slots (3.2 m) around Ari.
+    /// 4. Stops and aims directly at Ari, charging up its belly/maw with warm ink glow (0.9 s aiming).
+    /// 5. Attacks with ink: plays Attack animation, lunges forward smoothly, and launches
+    ///    an Ink Splash Projectile towards Ari along its locked aim vector!
+    /// 6. Staggers attacks across crawlers so pack attacks feel coordinated and atmospheric.
+    /// </summary>
+    [AddComponentMenu("Echoes/Level 2/Ink Crawler L2 AI")]
+    [RequireComponent(typeof(HealthSystem))]
+    public class InkCrawlerL2AI : MonoBehaviour
+    {
+        public enum State { Idle, Walk, Aiming, AttackWithInk, Recover, Dissolve }
+
+        [Header("Configuration")]
+        [SerializeField] private Level2Config config;
+        [SerializeField] private int slotIndex = 0;
+        [SerializeField] private float walkSpeed = 2.0f;
+        [SerializeField] private float lungeSpeed = 4.8f;
+        [SerializeField] private float aimDuration = 0.9f;
+
+        public State CurrentState { get; private set; } = State.Idle;
+        public bool IsDead => CurrentState == State.Dissolve;
+
+        // Static aggro state: crawlers only attack AFTER Ari's first successful attack lands!
+        public static bool AggroAwakened { get; private set; } = false;
+
+        private HealthSystem _health;
+        private Transform _player;
+        private Animator _anim;
+        private Renderer[] _renderers;
+        private Transform _visual;
+        private Vector3 _visualBaseLocal;
+        private bool _hasAnim;
+        private float _stateTimer;
+        private float _attackCooldown;
+        private Vector3 _aimDirection;
+        private Vector3 _lungeTarget;
+        private Light _bellyLight;
+        private bool _inkLaunched;
+
+        // Static coordinator for staggered pack attacks
+        private static float _globalAttackLockUntil = 0f;
+
+        public static event System.Action<InkCrawlerL2AI> OnCrawlerDied;
+
+        public static void WakeAllCrawlers()
+        {
+            if (AggroAwakened) return;
+            AggroAwakened = true;
+
+            InkCrawlerL2AI[] crawlers = Object.FindObjectsByType<InkCrawlerL2AI>();
+            foreach (var c in crawlers)
+            {
+                if (c != null && !c.IsDead)
+                {
+                    c.WakeUp();
+                }
+            }
+        }
+
+        public static void ResetAggro()
+        {
+            AggroAwakened = false;
+            _globalAttackLockUntil = 0f;
+        }
+
+        private void Awake()
+        {
+            _health = GetComponent<HealthSystem>();
+            if (config == null) config = Level2Config.Instance;
+            _health.SetMaxHealth(config.crawlerMaxHealth);
+            _health.OnDamaged += HandleDamaged;
+            _health.OnDied    += HandleDied;
+
+            _renderers = GetComponentsInChildren<Renderer>(true);
+            _anim      = GetComponentInChildren<Animator>();
+            _hasAnim   = _anim != null && _anim.runtimeAnimatorController != null;
+
+            Transform vis = transform.Find("Visual");
+            if (vis == null && transform.childCount > 0) vis = transform.GetChild(0);
+            _visual = vis;
+            if (_visual != null) _visualBaseLocal = _visual.localPosition;
+
+            SetupBellyLight();
+            EnsureMaterialsAndTextures();
+        }
+
+        private void OnEnable()
+        {
+            BlueSplashProjectile.OnAnySplashHit += HandleAnySplashHit;
+        }
+
+        private void OnDisable()
+        {
+            BlueSplashProjectile.OnAnySplashHit -= HandleAnySplashHit;
+        }
+
+        private void HandleAnySplashHit(Vector3 hitPoint, bool isEnemy)
+        {
+            if (isEnemy && !AggroAwakened)
+            {
+                WakeAllCrawlers();
+            }
+        }
+
+        private void EnsureMaterialsAndTextures()
+        {
+            if (_renderers != null)
+            {
+                Material crawlerMat = Resources.Load<Material>("Cast_InkCrawler");
+                foreach (var r in _renderers)
+                {
+                    if (r != null)
+                    {
+                        if (crawlerMat != null && (r.sharedMaterial == null || r.sharedMaterial.name.Contains("Default") || r.sharedMaterial.name.Contains("Lit")))
+                        {
+                            r.material = crawlerMat;
+                        }
+
+                        if (r.material != null)
+                        {
+                            if (r.material.HasProperty("_ColorRestore"))
+                            {
+                                r.material.SetFloat("_ColorRestore", 1.0f);
+                            }
+                            if (r.material.HasProperty("_RestoreBoost"))
+                            {
+                                r.material.SetFloat("_RestoreBoost", 1.2f);
+                            }
+                            if (r.material.HasProperty("_BaseColor"))
+                            {
+                                r.material.SetColor("_BaseColor", new Color(0.9f, 0.9f, 0.9f, 1f));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private void SetupBellyLight()
+        {
+            GameObject lightObj = new GameObject("CrawlerBellyLight");
+            lightObj.transform.SetParent(transform, false);
+            lightObj.transform.localPosition = new Vector3(0f, 0.45f, 0.1f);
+
+            _bellyLight = lightObj.AddComponent<Light>();
+            _bellyLight.type = LightType.Point;
+            _bellyLight.color = new Color(1f, 0.55f, 0.1f);
+            _bellyLight.range = 3.5f;
+            _bellyLight.intensity = 0f;
+            _bellyLight.enabled = false;
+        }
+
+        private void Start()
+        {
+            GameObject ari = GameObject.Find("Ari");
+            if (ari != null) _player = ari.transform;
+
+            // Stagger initial attacks: slot 0 = 0.8s, slot 1 = 2.0s, slot 2 = 3.2s
+            _attackCooldown = 0.8f + slotIndex * 1.2f;
+
+            // Crawlers only attack AFTER Ari's first successful attack lands!
+            if (AggroAwakened)
+            {
+                CurrentState = State.Walk;
+            }
+            else
+            {
+                CurrentState = State.Idle;
+            }
+        }
+
+        public void SetSlot(int slot) => slotIndex = slot;
+
+        public void WakeUp()
+        {
+            if (IsDead) return;
+            if (CurrentState == State.Idle)
+            {
+                CurrentState = State.Walk;
+                _attackCooldown = 0.6f + slotIndex * 1.0f;
+                // Subtle spawn burst feedback when crawler awakens
+                Echoes.Painterly.BrushStrokeFx.Spawn(transform.position + Vector3.up * 0.3f, Vector3.up, 1.2f);
+            }
+        }
+
+        private void Update()
+        {
+            if (IsDead) return;
+            if (_attackCooldown > 0f) _attackCooldown -= Time.deltaTime;
+
+            switch (CurrentState)
+            {
+                case State.Idle:
+                    UpdateIdle();
+                    break;
+                case State.Walk:
+                    UpdateWalk();
+                    break;
+                case State.Aiming:
+                    UpdateAiming();
+                    break;
+                case State.AttackWithInk:
+                    UpdateAttackWithInk();
+                    break;
+                case State.Recover:
+                    UpdateRecover();
+                    break;
+            }
+
+            if (!_hasAnim)
+            {
+                ProceduralBob();
+            }
+        }
+
+        private void UpdateIdle()
+        {
+            if (_hasAnim)
+            {
+                _anim.SetFloat("Speed", 0f);
+                _anim.SetBool("Crawling", false);
+            }
+
+            // In Idle, crawlers watch Ari cautiously, breathing and bobbing, but DO NOT attack or walk in!
+            if (_player != null && Vector3.Distance(transform.position, _player.position) <= 25f)
+            {
+                FacePlayer(3.5f);
+            }
+
+            // Only transition to active combat when first attack has landed!
+            if (AggroAwakened)
+            {
+                WakeUp();
+            }
+        }
+
+        /// <summary>
+        /// Walks deliberately towards Ari's surround slot (speed 2.0 m/s, plays Crawler_Walk).
+        /// </summary>
+        private void UpdateWalk()
+        {
+            if (_player == null) return;
+
+            float distToAri = Vector3.Distance(transform.position, _player.position);
+
+            // Compute distinct surround slot around Ari (3.0 - 3.5m)
+            float angle = (slotIndex * 120f) * Mathf.Deg2Rad;
+            Vector3 slotOffset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * config.crawlerSurroundDistance;
+            Vector3 targetSlot = _player.position + slotOffset;
+            Vector3 toSlot = targetSlot - transform.position;
+            toSlot.y = 0f;
+
+            float slotDist = toSlot.magnitude;
+
+            if (slotDist > 0.5f)
+            {
+                Vector3 moveDir = toSlot.normalized;
+                transform.position += moveDir * (walkSpeed * Time.deltaTime);
+
+                if (moveDir.sqrMagnitude > 0.001f)
+                {
+                    Quaternion targetRot = Quaternion.LookRotation(moveDir);
+                    transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, 6f * Time.deltaTime);
+                }
+
+                if (_hasAnim)
+                {
+                    // Speed = 1.5f triggers Crawler_Walk clip (0.1 < Speed <= 2.5)
+                    _anim.SetFloat("Speed", 1.5f);
+                    _anim.SetBool("Crawling", false);
+                }
+            }
+            else
+            {
+                FacePlayer(6f);
+                if (_hasAnim)
+                {
+                    _anim.SetFloat("Speed", 0.5f);
+                }
+            }
+
+            // When in combat range (<= 4.2m) and cooldown is ready, stop and aim at Ari!
+            if (distToAri <= 4.2f && _attackCooldown <= 0f && Time.time >= _globalAttackLockUntil)
+            {
+                EnterAiming();
+            }
+        }
+
+        /// <summary>
+        /// Stops walking, faces and aims directly at Ari, charging up belly ink glow.
+        /// </summary>
+        private void EnterAiming()
+        {
+            CurrentState = State.Aiming;
+            _stateTimer = 0f;
+            _inkLaunched = false;
+
+            // Reserve global lock so crawlers attack one by one
+            _globalAttackLockUntil = Time.time + 1.6f;
+
+            if (_hasAnim)
+            {
+                _anim.SetFloat("Speed", 0f);
+                _anim.SetBool("Crawling", false);
+            }
+
+            SetBellyGlow(true);
+        }
+
+        private void UpdateAiming()
+        {
+            _stateTimer += Time.deltaTime;
+
+            // First 0.65s: actively aims and rotates towards Ari
+            if (_stateTimer < 0.65f)
+            {
+                FacePlayer(8f);
+            }
+            else if (_aimDirection == Vector3.zero && _player != null)
+            {
+                // Final 0.25s: locks aim direction towards Ari's chest
+                Vector3 toAri = (_player.position + Vector3.up * 0.9f) - (transform.position + Vector3.up * 0.4f);
+                _aimDirection = toAri.sqrMagnitude > 0.01f ? toAri.normalized : transform.forward;
+                Vector3 flatDir = _aimDirection; flatDir.y = 0f;
+                if (flatDir.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(flatDir.normalized);
+            }
+
+            // Warm glow builds up in belly
+            float glowFactor = Mathf.Lerp(1.8f, 3.8f, _stateTimer / aimDuration);
+            if (_bellyLight != null) _bellyLight.intensity = glowFactor;
+
+            if (_stateTimer >= aimDuration)
+            {
+                ExecuteInkAttack();
+            }
+        }
+
+        /// <summary>
+        /// Executes attack: plays Attack animation, lunges forward smoothly, and launches ink splash!
+        /// </summary>
+        private void ExecuteInkAttack()
+        {
+            CurrentState = State.AttackWithInk;
+            _stateTimer = 0f;
+
+            if (_aimDirection == Vector3.zero)
+            {
+                Vector3 toAri = _player != null ? (_player.position - transform.position) : transform.forward;
+                toAri.y = 0f;
+                _aimDirection = toAri.sqrMagnitude > 0.01f ? toAri.normalized : transform.forward;
+            }
+
+            Vector3 flatDir = _aimDirection; flatDir.y = 0f;
+            transform.rotation = Quaternion.LookRotation(flatDir.normalized);
+            _lungeTarget = transform.position + flatDir.normalized * 2.2f;
+
+            // Trigger Attack animation (Crawler_Attack)
+            if (_hasAnim)
+            {
+                _anim.SetTrigger("Attack");
+                _anim.SetFloat("Speed", 2.0f);
+            }
+
+            // Launch Ink Splash Projectile towards Ari!
+            LaunchInkSplash();
+        }
+
+        private void LaunchInkSplash()
+        {
+            if (_inkLaunched) return;
+            _inkLaunched = true;
+
+            Vector3 spawnOrigin = transform.position + Vector3.up * 0.45f + transform.forward * 0.5f;
+            Vector3 targetDir = _aimDirection.sqrMagnitude > 0.01f ? _aimDirection : transform.forward;
+
+            // Spawn dark ink projectile flying towards Ari at 10 m/s
+            InkSplashProjectile.Spawn(spawnOrigin, targetDir, speed: 10f, range: 8f, damage: config.crawlerDashDamage);
+
+            // Muzzle ink burst
+            Echoes.Painterly.BrushStrokeFx.Spawn(spawnOrigin, targetDir, 1.2f);
+        }
+
+        private void UpdateAttackWithInk()
+        {
+            _stateTimer += Time.deltaTime;
+
+            // Smooth forward attack lunge (moves ~2 meters at 4.8 m/s, readable and natural)
+            Vector3 flatDir = _aimDirection; flatDir.y = 0f;
+            transform.position += flatDir.normalized * (lungeSpeed * Time.deltaTime);
+
+            // Close-range melee hit check during lunge
+            if (_player != null)
+            {
+                Vector3 toAri = _player.position - transform.position;
+                float horizDist = Mathf.Sqrt(toAri.x * toAri.x + toAri.z * toAri.z);
+                float vertDist = Mathf.Abs(toAri.y);
+
+                if (horizDist <= 1.7f && vertDist <= 2.0f)
+                {
+                    DeliverMeleeHit(flatDir.normalized);
+                    return;
+                }
+            }
+
+            // Lunge ends after 0.45 seconds
+            if (_stateTimer >= 0.45f || Vector3.Distance(transform.position, _lungeTarget) < 0.4f)
+            {
+                EndAttack();
+            }
+        }
+
+        private void DeliverMeleeHit(Vector3 pushDir)
+        {
+            HealthSystem ariHP = _player.GetComponent<HealthSystem>();
+            if (ariHP != null)
+            {
+                ariHP.TakeDamage(config.crawlerDashDamage, transform.position);
+            }
+
+            var l1Health = _player.GetComponent<Echoes.Painterly.AriHealth>();
+            if (l1Health != null)
+            {
+                l1Health.TakeHit();
+            }
+
+            var mover = _player.GetComponent<Echoes.Painterly.AriMover>();
+            if (mover != null)
+            {
+                mover.TryPush(pushDir * 2.0f);
+            }
+
+            Echoes.Painterly.BrushStrokeFx.Spawn(_player.position + Vector3.up * 0.9f, -pushDir, 1.6f);
+            EndAttack();
+        }
+
+        private void EndAttack()
+        {
+            CurrentState = State.Recover;
+            _stateTimer = 0f;
+            _aimDirection = Vector3.zero;
+            _attackCooldown = config.crawlerDashCooldown + (slotIndex * 0.7f);
+
+            SetBellyGlow(false);
+
+            if (_hasAnim)
+            {
+                _anim.SetFloat("Speed", 0f);
+                _anim.SetBool("Crawling", false);
+            }
+        }
+
+        private void UpdateRecover()
+        {
+            _stateTimer += Time.deltaTime;
+            FacePlayer(3f);
+
+            if (_stateTimer >= 0.8f)
+            {
+                CurrentState = State.Walk;
+            }
+        }
+
+        private void ProceduralBob()
+        {
+            if (_visual == null) return;
+            bool moving = CurrentState == State.Walk || CurrentState == State.AttackWithInk;
+            float freq  = moving ? 6f : 2.5f;
+            float amp   = CurrentState == State.AttackWithInk ? 0.06f : 0.035f;
+            float bob   = Mathf.Sin(Time.time * freq) * amp;
+            _visual.localPosition = _visualBaseLocal + Vector3.up * bob;
+            if (CurrentState == State.Walk)
+            {
+                _visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 5f) * 4f);
+            }
+        }
+
+        private void SetBellyGlow(bool active)
+        {
+            if (_bellyLight != null)
+            {
+                _bellyLight.enabled = active;
+                _bellyLight.intensity = active ? 2.8f : 0f;
+            }
+
+            if (_renderers == null) return;
+            foreach (var r in _renderers)
+            {
+                if (r != null && r.material != null)
+                {
+                    if (r.material.HasProperty("_EmissionColor"))
+                    {
+                        if (active)
+                        {
+                            r.material.EnableKeyword("_EMISSION");
+                            r.material.SetColor("_EmissionColor", new Color(1f, 0.55f, 0.1f) * 3.5f);
+                        }
+                        else
+                        {
+                            r.material.SetColor("_EmissionColor", Color.black);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void FacePlayer(float turnSpeed)
+        {
+            if (_player == null) return;
+            Vector3 dir = _player.position - transform.position;
+            dir.y = 0f;
+            if (dir.sqrMagnitude > 0.01f)
+            {
+                Quaternion targetRot = Quaternion.LookRotation(dir);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, turnSpeed * Time.deltaTime);
+            }
+        }
+
+        private void HandleDamaged(int damage, Vector3 hitPoint)
+        {
+            // First successful hit on any crawler awakens the whole pack!
+            WakeAllCrawlers();
+            Echoes.Painterly.BrushStrokeFx.Spawn(transform.position + Vector3.up * 0.4f, Vector3.up, 1.2f);
+        }
+
+        private void HandleDied()
+        {
+            if (CurrentState == State.Dissolve) return;
+            CurrentState = State.Dissolve;
+
+            SetBellyGlow(false);
+            if (_hasAnim) _anim.SetTrigger("Die");
+
+            // Blue particle dissolve on death
+            Echoes.Painterly.BrushStrokeFx.Spawn(transform.position + Vector3.up * 0.5f, Vector3.up, 2.4f);
+            foreach (var col in GetComponentsInChildren<Collider>()) col.enabled = false;
+            OnCrawlerDied?.Invoke(this);
+            Destroy(gameObject, 0.25f);
+        }
+
+        public void ForceKillSilent()
+        {
+            CurrentState = State.Dissolve;
+            SetBellyGlow(false);
+            Destroy(gameObject);
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = new Color(0.1f, 0.4f, 1f, 0.3f);
+            Gizmos.DrawWireSphere(transform.position, config != null ? config.crawlerSurroundDistance : 3.5f);
+            Gizmos.color = new Color(1f, 0.3f, 0.1f, 0.5f);
+            Gizmos.DrawRay(transform.position, transform.forward * 4f);
+        }
+    }
+}

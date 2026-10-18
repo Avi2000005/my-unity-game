@@ -1,0 +1,7 @@
+{
+  "tool": "eval",
+  "args": {
+    "code": "var c1 = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.AnimationClip>(\"Assets/Art/L1/Ari_Attack.fbx\");\nvar c2 = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.AnimationClip>(\"Assets/Art/L1/Ari_MagicAttack.fbx\");\nreturn $\"Ari_Attack: len={c1?.length}s, isLooping={c1?.isLooping}; Ari_MagicAttack: len={c2?.length}s, isLooping={c2?.isLooping}\";",
+    "timeout": 10000
+  }
+}
