@@ -110,19 +110,12 @@ namespace Echoes.Painterly.Level2
                 }
             }
 
-            DialogueUIL2.ShowDialogueSequence(new DialogueUIL2.DialogueLine[]
-            {
-                new DialogueUIL2.DialogueLine("The Old Gardener", "Here is the Green Fragment. Remember, the more area the Color Thief keeps colorless, the stronger he becomes."),
-                new DialogueUIL2.DialogueLine("Mono", "The Green Color is unlocked! We have restored the forest's vibrant green pigment. The next color is hidden in the water.")
-            }, onComplete: () =>
-            {
-                PlayerPrefs.SetInt("GreenUnlocked", 1);
-                PlayerPrefs.SetInt("Level2Completed", 1);
-                PlayerPrefs.SetInt("HighestUnlockedLevel", 3);
-                PlayerPrefs.Save();
+            PlayerPrefs.SetInt("GreenUnlocked", 1);
+            PlayerPrefs.SetInt("Level2Completed", 1);
+            PlayerPrefs.SetInt("HighestUnlockedLevel", 3);
+            PlayerPrefs.Save();
 
-                TriggerLevel2Completed();
-            });
+            TriggerLevel2Completed();
         }
     }
 }

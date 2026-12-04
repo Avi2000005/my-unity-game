@@ -1,0 +1,7 @@
+{
+  "tool": "run_script",
+  "args": {
+    "file": "Assets/Painterly/Editor/InspectPlayMono.cs",
+    "entryPoint": "Echoes.Painterly.EditorTools.InspectPlayMono.Run"
+  }
+}

@@ -309,10 +309,18 @@ namespace Echoes.Painterly.EditorTools
                               (anim == null || anim.runtimeAnimatorController == null
                                   ? "NONE" : anim.runtimeAnimatorController.name));
                 Sb.AppendLine("      -> " + (restore ? "restored"
-                              : "hidden, along with its colliders and Animator"));
+                              : "removed from Level 1"));
 
-                Set(t, !restore);
+                if (!restore)
+                {
+                    Object.DestroyImmediate(t.gameObject);
+                }
+                else
+                {
+                    Set(t, true);
+                }
                 n++;
+                return n;
             }
 
             for (int i = 0; i < t.childCount; i++)

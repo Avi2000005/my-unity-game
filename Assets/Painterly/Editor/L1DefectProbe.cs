@@ -270,7 +270,7 @@ public static class L1DefectProbe
         sb.AppendLine("=============== BUG 3: NO TEXTURE ON THE CAST ===============");
         sb.AppendLine();
 
-        string[] cast = { "Mono", "ColorThief", "InkCrawler_Back", "InkCrawler_AlleyA", "InkCrawler_AlleyB" };
+        string[] cast = { "Mono", "InkCrawler_Back", "InkCrawler_AlleyA", "InkCrawler_AlleyB" };
 
         foreach (var name in cast)
         {

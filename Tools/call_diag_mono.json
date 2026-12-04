@@ -1,0 +1,7 @@
+{
+  "tool": "run_script",
+  "args": {
+    "file": "Assets/Painterly/Editor/DiagnoseMono.cs",
+    "entryPoint": "Echoes.Painterly.EditorTools.DiagnoseMono.Run"
+  }
+}

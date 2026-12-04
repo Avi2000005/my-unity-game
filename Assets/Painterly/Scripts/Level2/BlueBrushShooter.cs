@@ -53,7 +53,11 @@ namespace Echoes.Painterly.Level2
             if (_mainCamera == null) _mainCamera = Camera.main;
 
             // Track mouse cursor screen position
-            if (Mouse.current != null)
+            if (Cursor.lockState == CursorLockMode.Locked || (AriFollowCamera.Instance != null && AriFollowCamera.Instance.IsCursorLocked))
+            {
+                _currentMousePos = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            }
+            else if (Mouse.current != null)
             {
                 _currentMousePos = Mouse.current.position.ReadValue();
             }
@@ -170,7 +174,20 @@ namespace Echoes.Painterly.Level2
                 }
             }
 
-            // 4. Also check Level 3 Wave Spawner active enemies
+            // 4. Screen distance lock onto Void Brute villain (110px lock radius)
+            Echoes.Painterly.Level3.VoidBrutAI[] bruts = Object.FindObjectsByType<Echoes.Painterly.Level3.VoidBrutAI>();
+            foreach (var br in bruts)
+            {
+                if (br == null || br.IsDead) continue;
+                Vector3 sp = _mainCamera.WorldToScreenPoint(br.transform.position + Vector3.up * 1.1f);
+                if (sp.z > 0f && Vector2.Distance(_currentMousePos, new Vector2(sp.x, sp.y)) < 110f)
+                {
+                    _isHoveringEnemy = true;
+                    return;
+                }
+            }
+
+            // 5. Also check Level 3 Wave Spawner active enemies
             if (Echoes.Painterly.Level3.Level3WaveSpawner.Instance != null)
             {
                 foreach (var enemy in Echoes.Painterly.Level3.Level3WaveSpawner.Instance.AliveEnemies)
@@ -212,9 +229,34 @@ namespace Echoes.Painterly.Level2
             // Play attack animation on Ari
             AriAnim.PlaySwing();
 
-            // Create green paint ball projectile (per user request: "ari will attack through green balls on enemies")
+            // Attack paint color logic:
+            // - Level 2 uses RED color (restored in Level 1)
+            // - Level 3 uses GREEN color (restored in Level 2)
+            // - Level 4 uses BLUE color (restored in Level 3)
+            string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.ToLowerInvariant();
+            bool isLevel4 = activeScene.Contains("level4") || activeScene.Contains("l4");
+            bool isLevel3 = activeScene.Contains("level3") || activeScene.Contains("l3");
+
+            Color attackColor;
+            string projName;
+            if (isLevel4)
+            {
+                attackColor = new Color(0.12f, 0.62f, 1.0f, 0.98f);  // Radiant sapphire blue (unlocked in Level 3)
+                projName = "BluePaintBall";
+            }
+            else if (isLevel3)
+            {
+                attackColor = new Color(0.18f, 0.96f, 0.38f, 0.98f); // Vibrant emerald green (unlocked in Level 2)
+                projName = "GreenPaintBall";
+            }
+            else
+            {
+                attackColor = new Color(0.96f, 0.16f, 0.20f, 0.98f); // Vibrant crimson red (unlocked in Level 1)
+                projName = "RedPaintBall";
+            }
+
             GameObject projObj = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            projObj.name = "GreenSplash";
+            projObj.name = projName;
             projObj.transform.position = spawnPos;
             projObj.transform.localScale = Vector3.one * 0.55f;
 
@@ -230,8 +272,7 @@ namespace Echoes.Painterly.Level2
                 if (s != null)
                 {
                     Material mat = new Material(s);
-                    // Vibrant glowing emerald green ball
-                    mat.color = new Color(0.18f, 0.96f, 0.38f, 0.98f);
+                    mat.color = attackColor;
                     rend.material = mat;
                 }
             }
@@ -303,6 +344,23 @@ namespace Echoes.Painterly.Level2
                 }
             }
 
+            Echoes.Painterly.Level3.VoidBrutAI[] brutsTarget = Object.FindObjectsByType<Echoes.Painterly.Level3.VoidBrutAI>();
+            foreach (var brut in brutsTarget)
+            {
+                if (brut == null || brut.IsDead) continue;
+                Vector3 enemyCenter = brut.transform.position + Vector3.up * 1.1f;
+                Vector3 screenPos = _mainCamera.WorldToScreenPoint(enemyCenter);
+                if (screenPos.z > 0f)
+                {
+                    float dist = Vector2.Distance(_currentMousePos, new Vector2(screenPos.x, screenPos.y));
+                    if (dist < closestDist + 15f)
+                    {
+                        closestDist = dist;
+                        bestEnemy = brut.transform;
+                    }
+                }
+            }
+
             if (bestEnemy == null && Echoes.Painterly.Level3.Level3WaveSpawner.Instance != null)
             {
                 foreach (var enemy in Echoes.Painterly.Level3.Level3WaveSpawner.Instance.AliveEnemies)
@@ -326,7 +384,8 @@ namespace Echoes.Painterly.Level2
 
             if (bestEnemy != null)
             {
-                targetPoint = bestEnemy.position + Vector3.up * 0.45f;
+                float aimHeight = bestEnemy.GetComponent<Echoes.Painterly.Level3.VoidBrutAI>() != null ? 2.6f : 0.45f;
+                targetPoint = bestEnemy.position + Vector3.up * aimHeight;
                 found = true;
             }
 
@@ -380,10 +439,14 @@ namespace Echoes.Painterly.Level2
 
             Color prev = GUI.color;
 
-            // Reticle color: Vibrant ORANGE when locked onto an enemy (Crawler or Bat), else Blue/Cyan
+            // Reticle color: Vibrant ORANGE when locked onto an enemy; idle color matches level pigment (Green in L3, Red in L2)
+            string scName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.ToLowerInvariant();
+            bool isL3 = scName.Contains("level3") || scName.Contains("l3");
+            Color idleAimColor = isL3 ? new Color(0.20f, 0.95f, 0.45f, 0.88f) : new Color(0.96f, 0.22f, 0.25f, 0.88f);
+
             Color reticleColor = _isHoveringEnemy
                 ? new Color(1.0f, 0.42f, 0.10f, 0.98f) // Vibrant Orange Lock!
-                : new Color(0.20f, 0.75f, 1.0f, 0.85f); // Cyan Aim
+                : idleAimColor;                         // Unlocked pigment aim!
 
             // Center target dot
             GUI.color = reticleColor;

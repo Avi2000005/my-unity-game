@@ -266,7 +266,7 @@ namespace Echoes.Painterly.Level3
             GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
             GUI.color = Color.white;
 
-            string title = isPuzzle ? "★ PUZZLE MODE ACTIVE ★" : "⚔ COMBAT MODE ACTIVE ⚔";
+            string title = isPuzzle ? "PUZZLE MODE ACTIVE" : "COMBAT MODE ACTIVE";
             string hint = isPuzzle ? "Press [TAB] for Combat" : "Press [TAB] for Puzzle";
 
             GUI.Label(new Rect(x, y + 6f, w, 22f), title, _modeBadgeStyle);
@@ -284,7 +284,7 @@ namespace Echoes.Painterly.Level3
                 GUI.DrawTexture(new Rect(warnX, warnY, warnW, warnH), Texture2D.whiteTexture);
                 GUI.color = Color.white;
 
-                GUI.Label(new Rect(warnX, warnY, warnW, warnH), "⚠️ DUSHMAN PAAS HAIN! ([TAB] to Fight)", _warnStyle);
+                GUI.Label(new Rect(warnX, warnY, warnW, warnH), "[!] ENEMIES ARE CLOSE! ([TAB] to Fight)", _warnStyle);
             }
         }
     }

@@ -1,0 +1,7 @@
+{
+  "tool": "run_script",
+  "args": {
+    "file": "Assets/Painterly/Editor/LocateVillageProps.cs",
+    "entryPoint": "Echoes.Painterly.EditorTools.LocateVillageProps.Run"
+  }
+}

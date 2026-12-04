@@ -1,4 +1,4 @@
-﻿// PainterlyLit â€” URP Lit with a runtime "color restore" channel.
+// PainterlyLit â€” URP Lit with a runtime "color restore" channel.
 //
 // Echoes of the Forgotten Painter: the world starts colorless. This shader adds
 // a single _ColorRestore value (0 = grey, 1 = full colour) that can be driven
@@ -118,13 +118,15 @@ Shader "Echoes/PainterlyLit"
             // Universal pipeline keywords
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-            #pragma multi_compile EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
+            #pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_REFLECTION
             #pragma multi_compile _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_IRRADIANCE
             #pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
             #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #pragma multi_compile _ _LIGHT_LAYERS
@@ -143,6 +145,7 @@ Shader "Echoes/PainterlyLit"
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             #pragma multi_compile_fragment _ DEBUG_DISPLAY
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
 
             // GPU instancing
             #pragma multi_compile_instancing
@@ -156,10 +159,14 @@ Shader "Echoes/PainterlyLit"
 
             // Rec.709 luma. Desaturating the albedo (rather than the final lit
             // colour) keeps lighting, shadows and GI correct in the grey world.
-            half3 PainterlyDesaturate(half3 c, half amount)
+            // _RestoreBoost is applied strictly to restored color so unrestored grey surfaces
+            // maintain natural luminance, contrast, and shading without getting blown out.
+            half3 PainterlyDesaturate(half3 c, half amount, half boost)
             {
                 half l = dot(c, half3(0.2126, 0.7152, 0.0722));
-                return lerp(half3(l, l, l), c, amount);
+                half3 greyscale = half3(l, l, l);
+                half3 restored = c * boost;
+                return lerp(greyscale, restored, amount);
             }
 
             void PainterlyLitPassFragment(
@@ -178,8 +185,8 @@ Shader "Echoes/PainterlyLit"
 
                 // --- the Grey Realm -----------------------------------------
                 half restore = saturate(_ColorRestore);
-                surfaceData.albedo   = PainterlyDesaturate(surfaceData.albedo, restore) * _RestoreBoost;
-                surfaceData.emission = PainterlyDesaturate(surfaceData.emission, restore);
+                surfaceData.albedo   = PainterlyDesaturate(surfaceData.albedo, restore, _RestoreBoost);
+                surfaceData.emission = PainterlyDesaturate(surfaceData.emission, restore, 1.0h);
                 // -------------------------------------------------------------
 
 #ifdef LOD_FADE_CROSSFADE

@@ -8,7 +8,24 @@ namespace Echoes.Painterly.Level2
     [AddComponentMenu("Echoes/Level 2/Dialogue UI L2")]
     public class DialogueUIL2 : MonoBehaviour
     {
-        public static DialogueUIL2 Instance { get; private set; }
+        private static DialogueUIL2 _instance;
+        public static DialogueUIL2 Instance
+        {
+            get
+            {
+                if (_instance == null)
+                {
+                    _instance = FindAnyObjectByType<DialogueUIL2>();
+                    if (_instance == null)
+                    {
+                        GameObject go = new GameObject("DialogueUIL2");
+                        _instance = go.AddComponent<DialogueUIL2>();
+                    }
+                }
+                return _instance;
+            }
+            private set => _instance = value;
+        }
 
         public struct DialogueLine
         {
@@ -44,7 +61,10 @@ namespace Echoes.Painterly.Level2
 
         private void Awake()
         {
-            Instance = this;
+            if (_instance == null)
+            {
+                _instance = this;
+            }
             LoadPortraits();
         }
 
@@ -108,6 +128,8 @@ namespace Echoes.Painterly.Level2
             AdvanceLine();
         }
 
+        private float _charInterval = 0.025f;
+
         private void AdvanceLine()
         {
             if (_lineQueue.Count > 0)
@@ -116,15 +138,26 @@ namespace Echoes.Painterly.Level2
                 _displayedText = "";
                 _charIndex = 0;
                 _typewriterTimer = 0f;
+
+                // Play voiceover & sync typewriter text reveal speed with audio duration
+                AudioClip clip = VoiceoverManager.Instance.PlayVoiceForLine(_currentLine.Speaker, _currentLine.Message);
+                _charInterval = VoiceoverManager.CalculateCharSpeed(clip, _currentLine.Message, 0.025f);
             }
             else
             {
+                VoiceoverManager.Instance.StopVoice();
                 CloseDialogue();
             }
         }
 
+        public void EndDialogue()
+        {
+            CloseDialogue();
+        }
+
         private void CloseDialogue()
         {
+            VoiceoverManager.Instance.StopVoice();
             IsDialogueActive = false;
             _onSequenceComplete?.Invoke();
             _onSequenceComplete = null;
@@ -134,12 +167,18 @@ namespace Echoes.Painterly.Level2
         {
             if (!IsDialogueActive) return;
 
-            // Typewriter effect
+            if (Level2HUD.Instance != null && Level2HUD.Instance.IsDefeat)
+            {
+                CloseDialogue();
+                return;
+            }
+
+            // Typewriter effect dynamically matching the voiceover duration
             string msg = _currentLine.Message ?? "";
             if (_charIndex < msg.Length)
             {
                 _typewriterTimer += Time.unscaledDeltaTime;
-                if (_typewriterTimer >= 0.025f)
+                if (_typewriterTimer >= _charInterval)
                 {
                     _typewriterTimer = 0f;
                     _charIndex++;
@@ -215,6 +254,7 @@ namespace Echoes.Painterly.Level2
         private void OnGUI()
         {
             if (!IsDialogueActive) return;
+            if (Level2HUD.Instance != null && Level2HUD.Instance.IsDefeat) return;
 
             EnsureStyles();
 

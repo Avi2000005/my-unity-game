@@ -202,7 +202,7 @@ namespace Echoes.Painterly.Level2
             float scale = Mathf.Clamp(Screen.height / 1080f, 0.7f, 1.4f);
             float radius = 72f * scale;
             float cx = Screen.width - radius - 24f * scale;
-            float cy = 24f * scale + radius;
+            float cy = Screen.height - radius - 24f * scale;
 
             Rect mapRect = new Rect(cx - radius, cy - radius, radius * 2f, radius * 2f);
 

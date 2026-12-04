@@ -1,0 +1,7 @@
+{
+  "tool": "run_script",
+  "args": {
+    "file": "Assets/Painterly/Editor/InspectSleepingTree.cs",
+    "entryPoint": "Echoes.Painterly.EditorTools.InspectSleepingTree.Run"
+  }
+}

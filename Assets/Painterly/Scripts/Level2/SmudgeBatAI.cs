@@ -327,6 +327,9 @@ namespace Echoes.Painterly.Level2
             // Spawn ink projectile flying at Ari (deals 10 damage, splashes ink on impact)
             InkSplashProjectile.Spawn(spawnOrigin, dir, speed: 13.5f, range: 25f, damage: 10);
 
+            // Play prioritized bat attack SFX (Priority 2)
+            CombatAudioManager.PlayEnemyAttackSound(CombatAudioManager.EnemyPowerLevel.Bat);
+
             // Muzzle launch burst
             BrushStrokeFx.Spawn(spawnOrigin, dir, 1.5f);
         }
@@ -339,6 +342,9 @@ namespace Echoes.Painterly.Level2
             LastDiveStartTime = Time.time;
             _diveStartPoint = transform.position;
             _diveTargetPoint = _shadowMarker != null ? _shadowMarker.transform.position : (_player != null ? _player.position : transform.position);
+
+            // Play prioritized bat attack SFX (Priority 2)
+            CombatAudioManager.PlayEnemyAttackSound(CombatAudioManager.EnemyPowerLevel.Bat);
 
             if (_animator != null) _animator.State = SmudgeBatAnimator.AnimState.Dive;
         }

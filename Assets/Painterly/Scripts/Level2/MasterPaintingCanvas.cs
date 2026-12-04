@@ -437,6 +437,8 @@ namespace Echoes.Painterly.Level2
 
             // 2. Fire Level2Completed event
             MangoTreeRoots.TriggerLevel2Completed();
+            GameSaveManager.UnlockLevel(3);
+            GameSaveManager.HasGreenColor = true;
 
             // 3. DIRECTLY SHOW THE LEVEL 2 COMPLETE SCREEN AND MENU!
             Debug.Log("[Echoes] LEVEL 2 COMPLETED SUCCESSFULLY! Showing Victory Screen & Menu.");

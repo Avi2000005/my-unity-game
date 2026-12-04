@@ -61,7 +61,7 @@ namespace Echoes.Painterly
                 _cardStyle = BeatText.Make(TextAnchor.MiddleCenter, BeatText.PromptTarget, true, BeatText.InkBright);
                 _rowStyle = BeatText.Make(TextAnchor.MiddleCenter, BeatText.RowTarget, false, BeatText.InkDim);
                 _tagStyle = BeatText.Make(TextAnchor.MiddleCenter, Mathf.Max(10, BeatText.RowTarget - 2), false, BeatText.InkFaint);
-                _pillStyle = BeatText.Make(TextAnchor.MiddleCenter, BeatText.HintTarget, false, Color.white);
+                _pillStyle = BeatText.Make(TextAnchor.MiddleCenter, BeatText.HintTarget, true, Color.white);
             }
 
             if (_pillTex == null)
@@ -145,12 +145,12 @@ namespace Echoes.Painterly
 
             EnsureStyle();
 
-            // Calculate compact pill badge for interaction hint
             GUIContent content = new GUIContent(current);
-            Vector2 textSize = _pillStyle.CalcSize(content);
-
-            float pillWidth = Mathf.Min(textSize.x + 36f, (float)Screen.width * promptWidth);
-            float pillHeight = textSize.y + 16f;
+            float maxPillWidth = Mathf.Min(880f, (float)Screen.width * promptWidth);
+            float singleLineWidth = _pillStyle.CalcSize(content).x + 40f;
+            float pillWidth = Mathf.Min(singleLineWidth, maxPillWidth);
+            float textHeight = _pillStyle.CalcHeight(content, pillWidth - 36f);
+            float pillHeight = textHeight + 18f;
 
             float x = ((float)Screen.width - pillWidth) * 0.5f;
             float y = (float)Screen.height * promptAt.y;
@@ -158,19 +158,20 @@ namespace Echoes.Painterly
 
             // Draw dark backdrop pill
             Color prev = GUI.color;
-            GUI.color = new Color(0.04f, 0.04f, 0.06f, 0.82f);
+            GUI.color = new Color(0.04f, 0.04f, 0.06f, 0.88f);
             GUI.DrawTexture(pillRect, _pillTex);
 
             // Subtle accent top line (cyan-blue tint)
-            GUI.color = new Color(0.2f, 0.6f, 0.95f, 0.7f);
+            GUI.color = new Color(0.2f, 0.6f, 0.95f, 0.8f);
             GUI.DrawTexture(new Rect(pillRect.x + 10f, pillRect.y, pillRect.width - 20f, 2f), _pillTex);
             GUI.color = prev;
 
             // Text
+            Rect textRect = new Rect(pillRect.x + 18f, pillRect.y + 9f, pillWidth - 36f, textHeight);
             GUIStyle shadow = new GUIStyle(_pillStyle);
             shadow.normal.textColor = BeatText.Shadow;
-            GUI.Label(new Rect(pillRect.x + 1f, pillRect.y + 1f, pillRect.width, pillRect.height), current, shadow);
-            GUI.Label(pillRect, current, _pillStyle);
+            GUI.Label(new Rect(textRect.x + 1f, textRect.y + 1f, textRect.width, textRect.height), current, shadow);
+            GUI.Label(textRect, current, _pillStyle);
         }
     }
 }

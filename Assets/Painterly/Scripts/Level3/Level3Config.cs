@@ -44,9 +44,9 @@ namespace Echoes.Painterly.Level3
         public Color ambientDesaturatedSky = new Color(0.38f, 0.40f, 0.42f, 1.0f);
         public Color ambientRestoredSky = new Color(0.55f, 0.78f, 0.98f, 1.0f);
 
-        [Header("Hinglish Dialogue Lines")]
-        public string monoWarningNearEnemy = "Ari, dushman paas hain!";
-        public string monoOceanRestored = "Dekho Ari, samundar ka rang wapas aa gaya!";
+        [Header("Dialogue Lines")]
+        public string monoWarningNearEnemy = "Watch out Ari, enemies are close!";
+        public string monoOceanRestored = "Look Ari, the vibrant color of the ocean has returned!";
 
         private static Level3Config _instance;
         public static Level3Config Instance

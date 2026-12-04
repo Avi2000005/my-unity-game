@@ -29,9 +29,9 @@ MonoBehaviour:
   greenColor: {r: 0.25, g: 0.88, b: 0.45, a: 1}
   purpleColor: {r: 0.72, g: 0.35, b: 0.95, a: 1}
   waveInterval: 30
-  maxAliveEnemies: 3
+  maxAliveEnemies: 4
   enemyStaggerDelay: 2
-  enemiesPerWave: 2
+  enemiesPerWave: 3
   spawnRadius: 12
   monoWarningDistance: 4
   restoreDuration: 8
@@ -42,6 +42,5 @@ MonoBehaviour:
   fogDesaturatedColor: {r: 0.45, g: 0.46, b: 0.48, a: 1}
   fogRestoredColor: {r: 0.28, g: 0.62, b: 0.74, a: 1}
   ambientDesaturatedSky: {r: 0.38, g: 0.4, b: 0.42, a: 1}
-  ambientRestoredSky: {r: 0.55, g: 0.78, b: 0.98, a: 1}
-  monoWarningNearEnemy: Ari, dushman paas hain!
-  monoOceanRestored: Dekho Ari, samundar ka rang wapas aa gaya!
+  monoWarningNearEnemy: Watch out Ari, enemies are close!
+  monoOceanRestored: Look Ari, the vibrant color of the ocean has returned!

@@ -25,6 +25,9 @@ namespace Echoes.Painterly.Level2
 
         private bool _isVictory;
         private bool _isDefeat;
+
+        public bool IsVictory => _isVictory;
+        public bool IsDefeat => _isDefeat;
         private bool _isFullMapOpen;
 
         // Map coordinate bounds matching Level 2 world
@@ -80,11 +83,22 @@ namespace Echoes.Painterly.Level2
             HandleVictory();
         }
 
+        private bool _victoryTriggered = false;
+
         private void HandleVictory()
         {
+            if (_victoryTriggered) return;
+            _victoryTriggered = true;
             _isVictory = true;
+
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+
+            // Play Mono's Green Unlocked victory line with audio voiceover
+            DialogueUIL2.ShowDialogueSequence(new DialogueUIL2.DialogueLine[]
+            {
+                new DialogueUIL2.DialogueLine("Mono", "The Green Color is unlocked! We have restored the forest's vibrant green pigment. The next color is hidden in the water.")
+            }, onComplete: null);
         }
 
         private void Update()
@@ -172,9 +186,11 @@ namespace Echoes.Painterly.Level2
 
                 _objStyle = new GUIStyle(GUI.skin.label)
                 {
-                    fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.019f), 13, 20),
+                    fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.017f), 12, 17),
                     fontStyle = FontStyle.Bold,
                     alignment = TextAnchor.MiddleCenter,
+                    wordWrap = false,
+                    clipping = TextClipping.Clip,
                     normal = { textColor = Color.white }
                 };
 
@@ -204,25 +220,28 @@ namespace Echoes.Painterly.Level2
 
                 _defeatTitleStyle = new GUIStyle(GUI.skin.label)
                 {
-                    fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.045f), 28, 48),
+                    fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.032f), 24, 34),
                     fontStyle = FontStyle.Bold,
                     alignment = TextAnchor.MiddleCenter,
+                    wordWrap = false,
                     normal = { textColor = new Color(1f, 0.25f, 0.25f) }
                 };
 
                 _victoryTitleStyle = new GUIStyle(GUI.skin.label)
                 {
-                    fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.045f), 28, 48),
+                    fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.034f), 26, 36),
                     fontStyle = FontStyle.Bold,
                     alignment = TextAnchor.MiddleCenter,
+                    wordWrap = false,
                     normal = { textColor = new Color(0.35f, 1.0f, 0.5f) }
                 };
 
                 _unlockedStyle = new GUIStyle(GUI.skin.label)
                 {
-                    fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.025f), 17, 26),
+                    fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.020f), 15, 20),
                     fontStyle = FontStyle.Bold,
                     alignment = TextAnchor.MiddleCenter,
+                    wordWrap = false,
                     normal = { textColor = new Color(0.2f, 1.0f, 0.5f) }
                 };
             }
@@ -332,8 +351,8 @@ namespace Echoes.Painterly.Level2
                 objText = ObjectiveManager.Instance.CurrentObjectiveText;
             }
 
-            float w = Mathf.Min(740f, Screen.width * 0.7f);
-            float h = 34f;
+            float w = Mathf.Min(840f, Screen.width * 0.78f);
+            float h = 36f;
             float x = (Screen.width - w) * 0.5f;
             float y = 16f;
 
@@ -348,7 +367,7 @@ namespace Echoes.Painterly.Level2
             float size = 130f;
             float pad = 18f;
             float x = Screen.width - size - pad;
-            float y = pad;
+            float y = Screen.height - size - pad;
 
             DrawGlass(new Rect(x, y, size, size), new Color(0.04f, 0.07f, 0.12f, 0.88f), new Color(0.2f, 0.75f, 1f, 0.75f));
 
@@ -397,17 +416,17 @@ namespace Echoes.Painterly.Level2
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), _whiteTex);
             GUI.color = prev;
 
-            float boxW = 500f;
-            float boxH = 240f;
+            float boxW = 600f;
+            float boxH = 250f;
             float bx = (Screen.width - boxW) * 0.5f;
             float by = (Screen.height - boxH) * 0.5f;
 
             DrawGlass(new Rect(bx, by, boxW, boxH), new Color(0.12f, 0.03f, 0.03f, 0.95f), new Color(0.95f, 0.2f, 0.2f, 0.9f));
 
-            GUI.Label(new Rect(bx, by + 20f, boxW, 50f), "ARI WAS OVERWHELMED", _defeatTitleStyle);
-            GUI.Label(new Rect(bx, by + 80f, boxW, 30f), "The dark smudged ink has drained Ari's color.", _objStyle);
+            GUI.Label(new Rect(bx, by + 24f, boxW, 40f), "ARI WAS OVERWHELMED", _defeatTitleStyle);
+            GUI.Label(new Rect(bx, by + 82f, boxW, 30f), "The dark smudged ink has drained Ari's color.", _objStyle);
 
-            if (GUI.Button(new Rect(bx + 150f, by + 160f, 200f, 44f), "TRY AGAIN"))
+            if (GUI.Button(new Rect(bx + (boxW - 200f) * 0.5f, by + 160f, 200f, 48f), "TRY AGAIN"))
             {
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             }
@@ -416,7 +435,6 @@ namespace Echoes.Painterly.Level2
         private void DrawVictoryScreen()
         {
             // Cinematic letterbox bars (top & bottom) with soft translucent tint
-            // Leaving the center 100% open so the player sees the entire vibrant colorful forest!
             Color prev = GUI.color;
             GUI.color = new Color(0.01f, 0.03f, 0.02f, 0.45f);
             GUI.DrawTexture(new Rect(0, 0, Screen.width, 50f), _whiteTex);
@@ -425,23 +443,23 @@ namespace Echoes.Painterly.Level2
 
             GUI.Label(new Rect(0, 10f, Screen.width, 32f), "✦ ECHOES OF THE FORGOTTEN PAINTER  •  CHAPTER 2 ✦", _objStyle);
 
-            // Victory Glass Card placed in lower area so the panoramic forest canopy is wide open
-            float boxW = Mathf.Min(860f, Screen.width - 30f);
-            float boxH = 265f;
+            // Centered Victory Glass Card with ample breathing room to avoid overlapping with anything
+            float boxW = Mathf.Min(880f, Screen.width - 40f);
+            float boxH = 310f;
             float bx = (Screen.width - boxW) * 0.5f;
-            float by = Screen.height - boxH - 50f;
+            float by = (Screen.height - boxH) * 0.5f;
 
             DrawGlass(new Rect(bx, by, boxW, boxH), 
-                      new Color(0.02f, 0.06f, 0.03f, 0.82f), 
+                      new Color(0.02f, 0.06f, 0.03f, 0.94f), 
                       new Color(0.2f, 0.95f, 0.55f, 0.95f));
 
-            GUI.Label(new Rect(bx, by + 10f, boxW, 44f), "★ LEVEL 2 COMPLETE ★", _victoryTitleStyle);
+            GUI.Label(new Rect(bx, by + 18f, boxW, 40f), "★ LEVEL 2 COMPLETE ★", _victoryTitleStyle);
 
             // Vibrant Green Color Unlocked Banner
             float badgeW = Mathf.Min(520f, boxW - 40f);
-            float badgeH = 36f;
+            float badgeH = 38f;
             float badgeX = bx + (boxW - badgeW) * 0.5f;
-            float badgeY = by + 56f;
+            float badgeY = by + 68f;
             DrawGlass(new Rect(badgeX, badgeY, badgeW, badgeH), 
                       new Color(0.06f, 0.35f, 0.16f, 0.92f), 
                       new Color(0.35f, 1.0f, 0.55f, 1f));
@@ -449,17 +467,17 @@ namespace Echoes.Painterly.Level2
             // Green color swatch icon
             Color prevC = GUI.color;
             GUI.color = new Color(0.2f, 1.0f, 0.45f, 1f);
-            GUI.DrawTexture(new Rect(badgeX + 14f, badgeY + 8f, 20f, 20f), _whiteTex);
+            GUI.DrawTexture(new Rect(badgeX + 16f, badgeY + 9f, 20f, 20f), _whiteTex);
             GUI.color = prevC;
 
-            GUI.Label(new Rect(badgeX + 38f, badgeY + 4f, badgeW - 48f, 28f), "🎨 GREEN COLOR IS UNLOCKED! ✦", _unlockedStyle);
+            GUI.Label(new Rect(badgeX + 42f, badgeY + 4f, badgeW - 54f, 30f), "GREEN COLOR IS UNLOCKED!", _unlockedStyle);
 
-            GUI.Label(new Rect(bx, by + 100f, boxW, 24f), "The Living Painting is Restored! Green paint energy now flows into Ari's palette.", _objStyle);
-            GUI.Label(new Rect(bx, by + 126f, boxW, 20f), "✓ Forest Color Restored  •  ✓ Green Color Palette Unlocked  •  ✓ Saved to Profile", _boldStyle);
+            GUI.Label(new Rect(bx, by + 120f, boxW, 26f), "The Living Painting is Restored! Green paint energy now flows into Ari's palette.", _objStyle);
+            GUI.Label(new Rect(bx, by + 152f, boxW, 24f), "Forest Color Restored  •  Green Color Palette Unlocked  •  Saved to Profile", _boldStyle);
 
             // Action Buttons: RETRY LEVEL 2, GO ON LEVEL 3, GO IN LEVEL 1, EXPLORE FOREST
-            float btnH = 46f;
-            float btnY = by + 172f;
+            float btnH = 48f;
+            float btnY = by + 215f;
             float spacing = 12f;
 
             float btn1W = 180f;
@@ -470,7 +488,7 @@ namespace Echoes.Painterly.Level2
             float startX = bx + (boxW - totalBtnW) * 0.5f;
 
             // 1. RETRY / REPLAY LEVEL 2
-            if (GUI.Button(new Rect(startX, btnY, btn1W, btnH), "↺ RETRY LEVEL 2 [R]"))
+            if (GUI.Button(new Rect(startX, btnY, btn1W, btnH), "RETRY LEVEL 2 [R]"))
             {
                 ReplayLevel2();
             }
@@ -487,14 +505,14 @@ namespace Echoes.Painterly.Level2
 
             // 3. GO IN LEVEL 1 / MAIN MENU
             startX += btn2W + spacing;
-            if (GUI.Button(new Rect(startX, btnY, btn3W, btnH), "⌂ GO IN LEVEL 1 [1]"))
+            if (GUI.Button(new Rect(startX, btnY, btn3W, btnH), "GO IN LEVEL 1 [1]"))
             {
                 GoToLevel1();
             }
 
             // 4. EXPLORE FOREST
             startX += btn3W + spacing;
-            if (GUI.Button(new Rect(startX, btnY, btn4W, btnH), "👁 EXPLORE [Esc]"))
+            if (GUI.Button(new Rect(startX, btnY, btn4W, btnH), "EXPLORE [Esc]"))
             {
                 ExploreForest();
             }
@@ -546,8 +564,8 @@ namespace Echoes.Painterly.Level2
         public void ExploreForest()
         {
             _isVictory = false;
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
 
             if (AriFollowCamera.Instance != null)
             {

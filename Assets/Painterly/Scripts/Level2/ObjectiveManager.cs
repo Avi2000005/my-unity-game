@@ -224,25 +224,25 @@ namespace Echoes.Painterly.Level2
                     break;
 
                 case ObjectiveStep.S2_Ambush1:
-                    CurrentObjectiveText = "Ambush 1: Ink Crawlers gathering in clearing! [Placeholder: F8]";
+                    CurrentObjectiveText = "Ambush 1: Ink Crawlers gathering in clearing!";
                     CurrentMapMarker = GetMarkerForPOI(POIType.Ambush1);
                     CurrentTargetPosition = GetPositionForPOI(POIType.Ambush1, config != null ? config.ambush1Pos : new Vector3(0f, 0f, 32f));
                     break;
 
                 case ObjectiveStep.S3_Ambush2:
-                    CurrentObjectiveText = "Venture deeper into the woods to Ambush 2 Ridge [Placeholder: F8]";
+                    CurrentObjectiveText = "Venture deeper into the woods to Ambush 2 Ridge";
                     CurrentMapMarker = GetMarkerForPOI(POIType.Ambush2);
                     CurrentTargetPosition = GetPositionForPOI(POIType.Ambush2, config != null ? config.ambush2Pos : new Vector3(20f, 0f, 50f));
                     break;
 
                 case ObjectiveStep.S4_FindPainting:
-                    CurrentObjectiveText = "Locate the ancient ruins in the western glade [Placeholder: F8]";
+                    CurrentObjectiveText = "Locate the ancient ruins in the western glade";
                     CurrentMapMarker = GetMarkerForPOI(POIType.PaintingRuins);
                     CurrentTargetPosition = GetPositionForPOI(POIType.PaintingRuins, config != null ? config.paintingRuinsPos : new Vector3(-22f, 0f, 42f));
                     break;
 
                 case ObjectiveStep.S5_PaintingPuzzle:
-                    CurrentObjectiveText = "Restore the painting frame [Placeholder: F8]";
+                    CurrentObjectiveText = "Restore the painting frame";
                     CurrentMapMarker = GetMarkerForPOI(POIType.PaintingRuins);
                     CurrentTargetPosition = GetPositionForPOI(POIType.PaintingRuins, config != null ? config.paintingRuinsPos : new Vector3(-22f, 0f, 42f));
                     break;
@@ -254,13 +254,13 @@ namespace Echoes.Painterly.Level2
                     break;
 
                 case ObjectiveStep.S7_BatSiege:
-                    CurrentObjectiveText = "Survive the Smudge Bat Siege! [Placeholder: F8]";
+                    CurrentObjectiveText = "Survive the Smudge Bat Siege!";
                     CurrentMapMarker = GetMarkerForPOI(POIType.MangoTree);
                     CurrentTargetPosition = GetPositionForPOI(POIType.MangoTree, config != null ? config.mangoGrovePos : new Vector3(4f, 0f, 62f));
                     break;
 
                 case ObjectiveStep.S8_FixFragment:
-                    CurrentObjectiveText = "Place the final fragment into the roots [Placeholder: F8]";
+                    CurrentObjectiveText = "Place the final fragment into the roots";
                     CurrentMapMarker = GetMarkerForPOI(POIType.RestorationShrine);
                     CurrentTargetPosition = GetPositionForPOI(POIType.RestorationShrine, new Vector3(4f, 0f, 68f));
                     break;

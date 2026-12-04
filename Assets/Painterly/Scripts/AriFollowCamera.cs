@@ -138,6 +138,9 @@ namespace Echoes.Painterly
         private Vector3 _pivot;
         private bool _pivotInitialized;
         private Vector3 _velocity;
+        private float _lastLeftClickTime = -1f;
+        private bool _isCursorLocked = false;
+        public bool IsCursorLocked => _isCursorLocked;
 
         // Victory Cinematic state
         private bool _victoryMode;
@@ -198,42 +201,63 @@ namespace Echoes.Painterly
 
         private void HandleCursorLock()
         {
-            if (_victoryMode || MonoCompanion.WakeDialogueActive || (AriHealth.I != null && AriHealth.I.IsDead) || LevelState.Completed)
-            {
-                if (Cursor.lockState != CursorLockMode.None)
-                {
-                    Cursor.lockState = CursorLockMode.None;
-                    Cursor.visible = true;
-                }
-                return;
-            }
+            // If in puzzle mode, dialogue, or victory cinematic, ensure cursor is unlocked
+            bool puzzleActive = Echoes.Painterly.Level3.ModeSwitcher.Instance != null && Echoes.Painterly.Level3.ModeSwitcher.Instance.IsPuzzleMode;
+            bool dialogueActive = Echoes.Painterly.Level2.DialogueUIL2.DialogueActive;
 
-            Keyboard kb = Keyboard.current;
-            if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame))
+            if (puzzleActive || dialogueActive || _victoryMode)
             {
+                _isCursorLocked = false;
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
                 return;
             }
 
-            if (Echoes.Painterly.Level3.ModeSwitcher.Instance != null)
+            // Pressing Escape unlocks cursor
+            Keyboard kb = Keyboard.current;
+            if (kb != null && kb.escapeKey.wasPressedThisFrame)
             {
-                if (Cursor.lockState != CursorLockMode.None)
-                {
-                    Cursor.lockState = CursorLockMode.None;
-                    Cursor.visible = true;
-                }
+                _isCursorLocked = false;
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
                 return;
             }
 
-            Mouse m = Mouse.current;
-            if (lockCursorOnClick && m != null)
+            // Double-click Left Mouse Button to toggle cursor lock / free 360 camera
+            Mouse mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame)
             {
-                if (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame)
+                bool overUI = false;
+                if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
                 {
-                    Cursor.lockState = CursorLockMode.Locked;
-                    Cursor.visible = false;
+                    overUI = true;
                 }
+
+                if (!overUI)
+                {
+                    float now = Time.unscaledTime;
+                    if (now - _lastLeftClickTime <= 0.35f)
+                    {
+                        // Double-click detected! Toggle 360 camera lock mode
+                        _isCursorLocked = !_isCursorLocked;
+                        _lastLeftClickTime = -1f;
+                    }
+                    else
+                    {
+                        _lastLeftClickTime = now;
+                    }
+                }
+            }
+
+            if (_isCursorLocked)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+            else
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
             }
         }
 
@@ -293,9 +317,8 @@ namespace Echoes.Painterly
             Mouse current = Mouse.current;
             if (current == null) return;
 
-            bool isL3 = Echoes.Painterly.Level3.ModeSwitcher.Instance != null;
-            bool isLocked = Cursor.lockState == CursorLockMode.Locked;
-            bool isDragging = current.rightButton.isPressed || current.middleButton.isPressed || (!isL3 && current.leftButton.isPressed);
+            bool isLocked = _isCursorLocked || (Cursor.lockState == CursorLockMode.Locked);
+            bool isDragging = current.rightButton.isPressed || current.middleButton.isPressed || current.leftButton.isPressed;
 
             // Check if Alt or Right Mouse Button (classic BGMI/Free Fire Free Look eye key) is held
             Keyboard kb = Keyboard.current;
@@ -348,12 +371,15 @@ namespace Echoes.Painterly
             // 1. While holding the Eye / Free-Look button (Alt / Right-click), maintain free 360 view
             if (IsFreeLookActive) return;
 
-            // 2. If the player is only moving backward (S) or strafing (A/D) without W:
+            // 2. While cursor is locked for 360 combat view, do NOT spring back so player can aim in all directions
+            if (_isCursorLocked || Cursor.lockState == CursorLockMode.Locked) return;
+
+            // 3. If the player is only moving backward (S) or strafing (A/D) without W:
             // Do NOT spring back! This prevents the camera from auto-spinning into player's face
             // or fighting the player when backpedaling/strafing!
             if (IsBackOrStrafeOnly) return;
 
-            // 3. Return behind Ari if:
+            // 4. Return behind Ari if:
             // - User is moving forward (W pressed)
             // - OR if user has been idle (no mouse rotation) for returnDelay seconds (temporary 360 look finished)
             bool shouldReturn = IsMovingForward || (_idleSinceDrag >= returnDelay);

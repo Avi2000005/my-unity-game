@@ -178,8 +178,8 @@ namespace Echoes.Painterly
                 AriMover.I.Frozen = false;
             }
 
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
 
             if (log)
             {
@@ -441,8 +441,8 @@ namespace Echoes.Painterly
         private void DrawChallengesBriefing(float offsetY, float alpha)
         {
             float scale = Mathf.Clamp(Screen.height / 1080f, 0.7f, 1.4f);
-            float boxW = Mathf.Min(Screen.width * 0.85f, 880f * scale);
-            float boxH = 560f * scale;
+            float boxW = Mathf.Min(Screen.width * 0.88f, 920f * scale);
+            float boxH = 610f * scale;
 
             float boxX = (Screen.width - boxW) * 0.5f;
             float boxY = (Screen.height - boxH) * 0.5f + offsetY;
@@ -459,22 +459,24 @@ namespace Echoes.Painterly
             GUI.Label(subRect, "Master Painter's Briefing — Complete these goals to restore the village:", _subHeaderStyle);
 
             // Challenge Cards
-            float startY = boxY + 105f * scale;
+            float startY = boxY + 102f * scale;
+            float itemH = 112f * scale;
+            float itemGap = 11f * scale;
 
             // 1. Broken Tree
-            DrawChallengeItem(boxX + 35f * scale, startY, boxW - 70f * scale, 95f * scale,
+            DrawChallengeItem(boxX + 35f * scale, startY + (itemH + itemGap) * 0, boxW - 70f * scale, itemH,
                 "1. The Broken Sleeping Tree",
                 "Find the withered, monochrome tree nearby and paint it with your brush [Left Click]. One surprise is waiting there — a magical floating companion named Mono!",
                 new Color(0.4f, 0.95f, 0.55f), scale);
 
             // 2. Glowing Water Fragment
-            DrawChallengeItem(boxX + 35f * scale, startY + 105f * scale, boxW - 70f * scale, 95f * scale,
+            DrawChallengeItem(boxX + 35f * scale, startY + (itemH + itemGap) * 1, boxW - 70f * scale, itemH,
                 "2. The Glowing Water Fragment & Fountain",
                 "Awaken Mono, then search the outer ruins near the eastern wall for the glowing Blue Water Fragment. Pick it up with [E] and fix it into the dry village fountain!",
                 new Color(0.35f, 0.8f, 1f), scale);
 
             // 3. Crawler Warning
-            DrawChallengeItem(boxX + 35f * scale, startY + 210f * scale, boxW - 70f * scale, 95f * scale,
+            DrawChallengeItem(boxX + 35f * scale, startY + (itemH + itemGap) * 2, boxW - 70f * scale, itemH,
                 "3. Danger: Corrupted Ink Crawlers",
                 "Be careful! Corrupted ink crawlers roam the village. You cannot attack them with color yet — sprint [Shift] to avoid their strikes and stay alive! Best of luck!",
                 new Color(1f, 0.45f, 0.45f), scale);

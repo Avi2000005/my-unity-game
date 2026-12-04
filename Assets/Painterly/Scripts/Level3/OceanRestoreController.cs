@@ -123,8 +123,8 @@ namespace Echoes.Painterly.Level3
             float duration = Config.restoreDuration;
             float elapsed = 0f;
 
-            // Speak Mono's celebratory Hinglish line after 1.5s
-            StartCoroutine(MonoDialogueDelayRoutine(1.8f));
+            // Speak Mono's celebratory line after ocean begins restoring
+            StartCoroutine(MonoDialogueDelayRoutine(0.8f));
 
             while (elapsed < duration)
             {
@@ -141,7 +141,7 @@ namespace Echoes.Painterly.Level3
             PlayerPrefs.SetInt("Level3Restored", 1);
             PlayerPrefs.Save();
 
-            yield return new WaitForSeconds(1.0f);
+            yield return new WaitForSeconds(3.5f);
             _showLevelComplete = true;
         }
 
@@ -270,9 +270,9 @@ namespace Echoes.Painterly.Level3
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             }
 
-            if (GUI.Button(new Rect(x + 250f, btnY, btnW, btnH), "RETURN TO HUB", _btnStyle))
+            if (GUI.Button(new Rect(x + 250f, btnY, btnW, btnH), "MAIN MENU", _btnStyle))
             {
-                SceneManager.LoadScene("SampleScene");
+                SceneManager.LoadScene("MainMenu");
             }
 
             if (GUI.Button(new Rect(x + 450f, btnY, btnW, btnH), "CLOSE UI", _btnStyle))

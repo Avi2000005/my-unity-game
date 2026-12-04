@@ -79,6 +79,8 @@ namespace Echoes.Painterly.Level3
 
             Debug.Log("[Echoes] Level 3 Terminal Activated! Starting Bubble Puzzle & Waves...");
 
+            Echoes.Painterly.Level2.DialogueUIL2.ShowDialogueDirect("Mono", "The terminal is active! Clear the bubbles to restore the ocean, but watch your back for enemy crawlers!");
+
             // Initialize Bubble Puzzle
             if (bubbleShooter != null)
             {

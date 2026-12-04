@@ -43,7 +43,32 @@ namespace Echoes.Painterly
 
     	private float _lastHitTime = -1f;
 
-    	public static AriHealth I { get; private set; }
+    	private static AriHealth _instance;
+    	public static AriHealth I
+    	{
+    		get
+    		{
+    			if (_instance == null)
+    			{
+    				_instance = Object.FindAnyObjectByType<AriHealth>();
+    			}
+    			return _instance;
+    		}
+    		private set => _instance = value;
+    	}
+
+    	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    	private static void EnsureAriHealth()
+    	{
+    		if (I == null)
+    		{
+    			GameObject ari = GameObject.Find("Ari") ?? GameObject.FindWithTag("Player");
+    			if (ari != null && ari.GetComponent<AriHealth>() == null)
+    			{
+    				ari.AddComponent<AriHealth>();
+    			}
+    		}
+    	}
 
     	public float Now { get; private set; } = 1f;
 

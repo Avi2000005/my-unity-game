@@ -183,10 +183,10 @@ namespace Echoes.Painterly
             }
             else if (!CarryingFragment)
             {
-                _hintMessage = "Mono: Look toward the eastern outer wall! Look for the bright blue light beacon rising into the sky near the stone ruins!";
+                _hintMessage = "Mono: Look toward the eastern outer wall! Look for the bright red light beacon rising into the sky near the stone ruins!";
                 if (mono != null)
                 {
-                    mono.SayDirect("Look toward the eastern wall! The water fragment is glowing bright blue over there!");
+                    mono.SayDirect("Look toward the eastern wall! The water fragment is glowing bright red over there!");
                 }
             }
             else
@@ -201,11 +201,6 @@ namespace Echoes.Painterly
 
         private void OnGUI()
         {
-            // Do not draw in-game gameplay HUD while intro sequences are active
-            if (Beat1Intro.IntroActive)
-            {
-                return;
-            }
 
             if (_white == null)
             {
@@ -215,6 +210,18 @@ namespace Echoes.Painterly
             }
 
             EnsureStyles();
+
+            if (LevelState.Completed)
+            {
+                Victory();
+                return;
+            }
+
+            if (drawLost)
+            {
+                Lost();
+                return;
+            }
 
             if (drawFlash)
             {
@@ -227,7 +234,7 @@ namespace Echoes.Painterly
                 SceneManager.LoadScene("Level2");
             }
 
-            if (drawBar)
+            if (drawBar && UniversalPauseManager.Instance == null)
             {
                 Bar();
             }
@@ -242,15 +249,6 @@ namespace Echoes.Painterly
             DrawEyeWidget();
             DrawHintBanner();
             DrawInteractionPrompt();
-
-            if (LevelState.Completed)
-            {
-                Victory();
-            }
-            else if (drawLost)
-            {
-                Lost();
-            }
         }
 
         private void EnsureStyles()
@@ -261,9 +259,9 @@ namespace Echoes.Painterly
                 _label = BeatText.Make(TextAnchor.MiddleLeft, 14, false, new Color(0.95f, 0.95f, 0.95f));
                 _small = BeatText.Make(TextAnchor.MiddleCenter, 13, false, new Color(0.9f, 0.9f, 0.9f));
 
-                _defeatTitleStyle = BeatText.Make(TextAnchor.MiddleCenter, Mathf.RoundToInt(38f * BeatText.ScreenScale), false, new Color(0.95f, 0.22f, 0.22f));
-                _victoryTitleStyle = BeatText.Make(TextAnchor.MiddleCenter, Mathf.RoundToInt(38f * BeatText.ScreenScale), false, new Color(0.3f, 0.85f, 1f));
-                _titleStyle = BeatText.Make(TextAnchor.MiddleCenter, Mathf.RoundToInt(20f * BeatText.ScreenScale), false, new Color(0.95f, 0.95f, 0.95f));
+                _defeatTitleStyle = BeatText.Make(TextAnchor.MiddleCenter, Mathf.RoundToInt(34f * BeatText.ScreenScale), false, new Color(0.95f, 0.22f, 0.22f));
+                _victoryTitleStyle = BeatText.Make(TextAnchor.MiddleCenter, Mathf.RoundToInt(26f * BeatText.ScreenScale), false, new Color(0.3f, 0.85f, 1f));
+                _titleStyle = BeatText.Make(TextAnchor.MiddleCenter, Mathf.RoundToInt(15f * BeatText.ScreenScale), false, new Color(0.95f, 0.95f, 0.95f));
             }
         }
 
@@ -288,7 +286,7 @@ namespace Echoes.Painterly
                 targetPos = tree.TouchPoint != Vector3.zero ? tree.TouchPoint : tree.transform.position;
                 float d = Vector3.Distance(ariPos, targetPos);
                 objText = $"OBJECTIVE: Paint the withered tree nearby [Left Click]  •  {Mathf.RoundToInt(d)}m  •  Press [H] for Hint";
-                markerLabel = "🌲 Broken Tree";
+                markerLabel = "Broken Tree";
                 accentColor = new Color(0.4f, 0.95f, 0.55f);
             }
             else if (!CarryingFragment)
@@ -296,7 +294,7 @@ namespace Echoes.Painterly
                 targetPos = frag != null ? frag.Spot : new Vector3(47.1f, 0f, 8.2f);
                 float d = Vector3.Distance(ariPos, targetPos);
                 objText = $"OBJECTIVE: Find the Red Fragment (Near East Wall)  •  {Mathf.RoundToInt(d)}m  •  Press [H] for Hint";
-                markerLabel = "🔴 Red Fragment";
+                markerLabel = "Red Fragment";
                 accentColor = FragmentRed;
             }
             else
@@ -304,7 +302,7 @@ namespace Echoes.Painterly
                 targetPos = fount != null ? fount.transform.position : new Vector3(0f, 0.05f, 0f);
                 float d = Vector3.Distance(ariPos, targetPos);
                 objText = $"OBJECTIVE: Deliver Fragment to the Fountain in Center Square!  •  {Mathf.RoundToInt(d)}m  •  Press [H] for Hint";
-                markerLabel = "⛲ Village Fountain";
+                markerLabel = "Village Fountain";
                 accentColor = new Color(0.4f, 0.85f, 1f);
             }
 
@@ -393,14 +391,12 @@ namespace Echoes.Painterly
             if (LevelState.Completed || LevelState.Lost) return;
 
             float scale = Mathf.Clamp(Screen.height / 1080f, 0.7f, 1.4f);
-            float radius = 46f * scale;
-            float centerX = Screen.width - radius - 24f * scale;
-            float centerY = (CarryingFragment ? 68f : 24f) * scale + radius;
-
             float eyeW = 150f * scale;
             float eyeH = 28f * scale;
-            float eyeX = centerX - eyeW * 0.5f;
-            float eyeY = centerY + radius + 18f * scale;
+
+            // Anchor to right-bottom corner
+            float eyeX = Screen.width - eyeW - 24f * scale;
+            float eyeY = Screen.height - eyeH - 18f * scale;
 
             Rect eyeRect = new Rect(eyeX, eyeY, eyeW, eyeH);
 
@@ -418,7 +414,7 @@ namespace Echoes.Painterly
             };
             eyeStyle.normal.textColor = isFreeLook ? new Color(1f, 0.9f, 0.45f) : new Color(0.85f, 0.9f, 0.95f);
 
-            string eyeText = isFreeLook ? "👁️ 360° FREE LOOK" : "👁️ [ALT] 360° Look";
+            string eyeText = isFreeLook ? "360° FREE LOOK" : "[ALT] 360° Look";
             if (GUI.Button(eyeRect, eyeText, eyeStyle))
             {
                 if (AriFollowCamera.Instance != null)
@@ -436,8 +432,15 @@ namespace Echoes.Painterly
 
             float scale = Mathf.Clamp(Screen.height / 1080f, 0.7f, 1.4f);
             float radius = 46f * scale;
-            float centerX = Screen.width - radius - 24f * scale;
-            float centerY = (CarryingFragment ? 68f : 24f) * scale + radius;
+            float eyeW = 150f * scale;
+            float eyeH = 28f * scale;
+
+            // Anchor right above the bottom-right Eye widget
+            float eyeX = Screen.width - eyeW - 24f * scale;
+            float eyeY = Screen.height - eyeH - 18f * scale;
+
+            float centerX = eyeX + eyeW * 0.5f;
+            float centerY = eyeY - radius - 18f * scale;
 
             Rect radarRect = new Rect(centerX - radius, centerY - radius, radius * 2f, radius * 2f);
             DrawGlass(radarRect, new Color(0.04f, 0.06f, 0.10f, 0.85f), new Color(0.3f, 0.6f, 0.9f, 0.6f));
@@ -630,78 +633,55 @@ namespace Echoes.Painterly
 
         private void Bar()
         {
-            AriHealth i = AriHealth.I;
+            AriHealth i = AriHealth.I ?? Object.FindAnyObjectByType<AriHealth>();
+            if (i == null)
+            {
+                GameObject ari = GameObject.Find("Ari") ?? GameObject.FindWithTag("Player");
+                if (ari != null)
+                {
+                    i = ari.GetComponent<AriHealth>() ?? ari.AddComponent<AriHealth>();
+                }
+            }
             if (i == null) return;
 
             float fraction = i.Fraction;
             bool isLow = i.IsLow;
 
-            float screenW = Screen.width;
-            float screenH = Screen.height;
-            float totalW = Mathf.Max(180f, screenW * barWidth);
-            float totalH = barHeight;
-
-            float x = screenW * barAt.x;
-            float y = screenH * barAt.y;
+            float totalW = 220f;
+            float totalH = 26f;
+            float x = 20f;
+            float y = 20f;
 
             Rect trackRect = new Rect(x, y, totalW, totalH);
+            DrawGlass(trackRect, new Color(0.05f, 0.08f, 0.12f, 0.85f), new Color(0.2f, 0.7f, 1f, 0.65f));
+
+            float pad = 3f;
+            float fillWidth = Mathf.Max(0f, (totalW - pad * 2f) * fraction);
+            Color fillColor = isLow
+                ? new Color(0.95f, 0.2f, 0.2f, 0.95f)
+                : fraction > 0.5f
+                    ? new Color(0.2f, 0.85f, 0.45f, 0.95f)
+                    : new Color(1f, 0.75f, 0.2f, 0.95f);
 
             Color prev = GUI.color;
-
-            // Outer drop shadow
-            GUI.color = new Color(0f, 0f, 0f, 0.65f);
-            GUI.DrawTexture(new Rect(trackRect.x - 2f, trackRect.y - 2f, trackRect.width + 4f, trackRect.height + 4f), _white);
-
-            // Background track
-            GUI.color = new Color(0.08f, 0.08f, 0.1f, 0.92f);
-            GUI.DrawTexture(trackRect, _white);
-
-            // Fill color
-            Color fillColor;
-            if (isLow)
-            {
-                float t = Mathf.PingPong(Time.time * 3.5f, 1f);
-                fillColor = Color.Lerp(new Color(0.85f, 0.15f, 0.15f), new Color(1f, 0.45f, 0.2f), t);
-            }
-            else
-            {
-                fillColor = new Color(0.22f, 0.85f, 0.55f);
-            }
-
-            // Health fill bar
-            float fillWidth = Mathf.Max(0f, (trackRect.width - 4f) * fraction);
-            if (fillWidth > 0f)
-            {
-                GUI.color = fillColor;
-                GUI.DrawTexture(new Rect(trackRect.x + 2f, trackRect.y + 2f, fillWidth, trackRect.height - 4f), _white);
-            }
-
-            // Outline border
-            GUI.color = isLow ? new Color(1f, 0.3f, 0.3f, 0.8f) : new Color(0.35f, 0.4f, 0.48f, 0.7f);
-            GUI.DrawTexture(new Rect(trackRect.x, trackRect.y, trackRect.width, 1.5f), _white);
-            GUI.DrawTexture(new Rect(trackRect.x, trackRect.y + trackRect.height - 1.5f, trackRect.width, 1.5f), _white);
-            GUI.DrawTexture(new Rect(trackRect.x, trackRect.y, 1.5f, trackRect.height), _white);
-            GUI.DrawTexture(new Rect(trackRect.x + trackRect.width - 1.5f, trackRect.y, 1.5f, trackRect.height), _white);
-
+            GUI.color = fillColor;
+            GUI.DrawTexture(new Rect(x + pad, y + pad, fillWidth, totalH - pad * 2f), _white);
             GUI.color = prev;
 
-            // Health percentage text
-            if (showNumber)
+            string hpText = $"HEALTH  {Mathf.CeilToInt(fraction * 100f)}%";
+            GUIStyle textStyle = new GUIStyle(_small)
             {
-                string hpText = $"HP  {Mathf.CeilToInt(fraction * 100f)}%";
-                GUIStyle textStyle = new GUIStyle(_small)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    fontSize = 12
-                };
-                textStyle.normal.textColor = Color.white;
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 12,
+                fontStyle = FontStyle.Bold
+            };
+            textStyle.normal.textColor = Color.white;
 
-                GUIStyle shadowStyle = new GUIStyle(textStyle);
-                shadowStyle.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
+            GUIStyle shadowStyle = new GUIStyle(textStyle);
+            shadowStyle.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
 
-                GUI.Label(new Rect(trackRect.x + 1f, trackRect.y + 1f, trackRect.width, trackRect.height), hpText, shadowStyle);
-                GUI.Label(trackRect, hpText, textStyle);
-            }
+            GUI.Label(new Rect(trackRect.x + 1f, trackRect.y + 1f, trackRect.width, trackRect.height), hpText, shadowStyle);
+            GUI.Label(trackRect, hpText, textStyle);
         }
 
         private void Flash()
@@ -729,7 +709,7 @@ namespace Echoes.Painterly
             float badgeWidth = 210f;
             float badgeHeight = 32f;
             float x = Screen.width - badgeWidth - 24f;
-            float y = 24f;
+            float y = 64f;
             Rect badgeRect = new Rect(x, y, badgeWidth, badgeHeight);
 
             Color color = GUI.color;
@@ -826,28 +806,30 @@ namespace Echoes.Painterly
 
             Color prev = GUI.color;
 
-            float topBarH = 72f;
-            GUI.color = new Color(0.02f, 0.04f, 0.08f, 0.82f);
+            float topBarH = 86f;
+            GUI.color = new Color(0.02f, 0.04f, 0.08f, 0.92f);
             GUI.DrawTexture(new Rect(0f, 0f, Screen.width, topBarH), _white);
             GUI.color = FragmentBlue;
             GUI.DrawTexture(new Rect(0f, topBarH - 3f, Screen.width, 3f), _white);
             GUI.color = prev;
 
-            Rect titleRect = new Rect(0f, 6f, Screen.width, 36f);
+            // Leave margin on the right for top control buttons (Pause, Settings, Volume)
+            float contentW = Screen.width - 250f;
+            Rect titleRect = new Rect(20f, 10f, contentW, 36f);
             GUI.Label(titleRect, "LEVEL 1 COMPLETE  -  VILLAGE RESTORED!", _victoryTitleStyle);
 
-            Rect subRect = new Rect(0f, 42f, Screen.width, 24f);
+            Rect subRect = new Rect(20f, 48f, contentW, 28f);
             GUI.Label(subRect, "The fountain flows with pure water and vibrant colors return to the village!", _titleStyle);
 
-            float btmBarH = 68f;
+            float btmBarH = 72f;
             float btmBarY = Screen.height - btmBarH;
-            GUI.color = new Color(0.02f, 0.04f, 0.08f, 0.90f);
+            GUI.color = new Color(0.02f, 0.04f, 0.08f, 0.95f);
             GUI.DrawTexture(new Rect(0f, btmBarY, Screen.width, btmBarH), _white);
             GUI.color = FragmentBlue;
             GUI.DrawTexture(new Rect(0f, btmBarY, Screen.width, 3f), _white);
             GUI.color = prev;
 
-            Rect promptRect = new Rect(20f, btmBarY + 16f, Screen.width - 480f, 36f);
+            Rect promptRect = new Rect(24f, btmBarY + 18f, Screen.width - 480f, 36f);
             GUIStyle restartStyle = new GUIStyle(_titleStyle)
             {
                 fontSize = 15,
@@ -857,15 +839,15 @@ namespace Echoes.Painterly
             GUI.Label(promptRect, "Village Saved! Advance to Level 2 or explore 360 panoramic view.", restartStyle);
 
             float btnWidth = 150f;
-            float btnHeight = 38f;
-            Rect btnPlayAgain = new Rect(Screen.width - 440f, btmBarY + 14f, btnWidth, btnHeight);
+            float btnHeight = 40f;
+            Rect btnPlayAgain = new Rect(Screen.width - 440f, btmBarY + 16f, btnWidth, btnHeight);
             if (GUI.Button(btnPlayAgain, "REPLAY LEVEL 1"))
             {
                 RestartFullGame();
             }
 
             float nextWidth = 260f;
-            Rect btnNextLevel = new Rect(Screen.width - nextWidth - 20f, btmBarY + 14f, nextWidth, btnHeight);
+            Rect btnNextLevel = new Rect(Screen.width - nextWidth - 20f, btmBarY + 16f, nextWidth, btnHeight);
             GUIStyle nextStyle = new GUIStyle(GUI.skin.button)
             {
                 fontSize = 15,

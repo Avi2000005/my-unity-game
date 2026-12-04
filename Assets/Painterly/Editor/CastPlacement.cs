@@ -572,129 +572,19 @@ namespace Echoes.Painterly.EditorTools
         // --- the Color Thief ------------------------------------------------------
 
         /// <summary>
-        /// Beat 7. The last thing in the level is a shape on a far hill, and it
-        /// is the only thing the player is shown that is not the village — so
-        /// the distance is the point of it, and the silhouette is only readable
-        /// if there is sky behind it.
-        ///
-        /// Found by looking for high ground rather than by naming a coordinate,
-        /// for the same reason as everywhere else: a coordinate picked off a map
-        /// is either inside a house or floating.
+        /// Color Thief (main villain) should NOT be present in Level 1.
+        /// If found, it is removed from the container.
         /// </summary>
         static void PlaceThief(StringBuilder sb, GameObject container,
                                float squareGround, ref int placed, ref int problems)
         {
-            const string model = Dir + "/ColorThief.fbx";
-
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(model);
-            if (prefab == null)
-            {
-                sb.AppendLine("ColorThief: NO MODEL at " + model + " — Beat 7 has nothing to show");
-                problems++;
-                return;
-            }
-
             var existing = container.transform.Find("ColorThief");
             if (existing != null)
             {
-                var rr = existing.GetComponentsInChildren<Renderer>();
+                Object.DestroyImmediate(existing.gameObject);
                 sb.AppendLine();
-                sb.AppendLine("ColorThief: already at " + existing.position.ToString("F1") +
-                              ", " +
-                              Vector3.Distance(Flat(existing.position), Square).ToString("0") +
-                              " m from the square, " + rr.Length + " renderer(s), " +
-                              HeightOf(existing.gameObject).ToString("0.00") + " m tall");
-                placed++;
-                return;
+                sb.AppendLine("ColorThief: removed from Level 1 (main villain must not be in Level 1)");
             }
-
-            // Sample outward from the square and keep the highest ground that is
-            // far enough away to be a silhouette rather than a person.
-            Vector3 best = Vector3.zero;
-            float bestY = float.NegativeInfinity;
-            float bestDist = 0f;
-            int considered = 0;
-            float highest = 0f, lowest = 0f;
-
-            for (float d = 55f; d <= 110f; d += 5f)
-            {
-                for (int i = 0; i < 24; i++)
-                {
-                    float a = i / 24f * Mathf.PI * 2f;
-                    var at = new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d);
-
-                    if (!Physics.Raycast(at + Vector3.up * 40f, Vector3.down,
-                                         out var hit, 90f, ~0, QueryTriggerInteraction.Ignore))
-                        continue;
-
-                    considered++;
-                    if (considered == 1) { highest = hit.point.y; lowest = hit.point.y; }
-                    else
-                    {
-                        highest = Mathf.Max(highest, hit.point.y);
-                        lowest = Mathf.Min(lowest, hit.point.y);
-                    }
-
-                    if (hit.point.y > bestY)
-                    {
-                        bestY = hit.point.y;
-                        best = new Vector3(at.x, hit.point.y, at.z);
-                        bestDist = d;
-                    }
-                }
-            }
-
-            if (considered == 0)
-            {
-                sb.AppendLine("ColorThief: no ground found 55-110 m out. " +
-                              "The village may be smaller than Beat 7 assumes.");
-                problems++;
-                return;
-            }
-
-            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, container.transform);
-            inst.name = "ColorThief";
-            inst.transform.position = best;
-            inst.transform.rotation = FaceSquare(best);   // looking back at the village
-
-            foreach (var c in inst.GetComponentsInChildren<Collider>())
-                Object.DestroyImmediate(c);
-
-            // No controller: in Level 1 it is a silhouette on a hill, and there
-            // is no Color Thief animation in the Level 1 asset set to give it.
-            // Leaving a disabled Animator in place makes the omission visible
-            // and obvious to fix in Level 2 rather than silently absent.
-            foreach (var a in inst.GetComponentsInChildren<Animator>())
-                a.enabled = false;
-
-            Physics.SyncTransforms();
-            FitHeight(inst, 2.4f);
-            Physics.SyncTransforms();
-
-            int rends = inst.GetComponentsInChildren<Renderer>().Length;
-
-            sb.AppendLine();
-            sb.AppendLine("ColorThief: placed at " + best.ToString("F1") + ", " +
-                          bestDist.ToString("0") + " m from the square, " + rends +
-                          " renderer(s), " + HeightOf(inst).ToString("0.00") + " m tall, Animator off");
-
-            // The honest finding. A "hilltop silhouette" needs a hill, and this
-            // village does not have one: 288 samples out to 110 m came back
-            // between these two heights, so the thief is standing on flat ground
-            // with the treeline behind it. Beat 7 needs either a raised mound
-            // built under him or a distant backdrop, and until one of those
-            // exists this is a man-shaped hole at the edge of the world.
-            sb.AppendLine("  GROUND OUT 55-110 m: " + lowest.ToString("0.0") + " m to " +
-                          highest.ToString("0.0") + " m, a range of " +
-                          (highest - lowest).ToString("0.00") +
-                          " m. The village is flat out here — there is no hill.");
-            sb.AppendLine("  Best available height was " + (bestY - squareGround).ToString("+0.0;-0.0") +
-                          " m relative to the square, picked from " + considered + " samples.");
-            sb.AppendLine("  NEEDS: a raised mound or a distant backdrop, and a light behind " +
-                          "the silhouette, before Beat 7 reads. Not built here — it is " +
-                          "Beat 7's job, not the cast's.");
-
-            placed++;
         }
 
         // --- reporting -----------------------------------------------------------

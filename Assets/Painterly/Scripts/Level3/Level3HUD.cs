@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using Echoes.Painterly.Level2;
+using DialogueLine = Echoes.Painterly.Level2.DialogueUIL2.DialogueLine;
 
 namespace Echoes.Painterly.Level3
 {
@@ -40,6 +42,18 @@ namespace Echoes.Painterly.Level3
 
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+
+            StartCoroutine(ShowIntroDialogueRoutine());
+        }
+
+        private System.Collections.IEnumerator ShowIntroDialogueRoutine()
+        {
+            yield return new WaitForSeconds(0.6f);
+            DialogueUIL2.ShowDialogueSequence(new DialogueLine[]
+            {
+                new DialogueLine("Mono", "We have reached the ocean, Ari! The Color Thief has drained all vibrant colors from the sea."),
+                new DialogueLine("Mono", "Head to the ancient terminal on the galleon deck [Press E] to begin restoring the sea!")
+            });
         }
 
         private void Update()
@@ -156,12 +170,12 @@ namespace Echoes.Painterly.Level3
                 {
                     int sec = Mathf.CeilToInt(spawner.NextWaveCooldown);
                     DrawGlass(new Rect(wx, wy, waveW, waveH), new Color(0.02f, 0.14f, 0.18f, 0.90f), new Color(0.2f, 0.9f, 0.6f, 0.95f));
-                    GUI.Label(new Rect(wx, wy, waveW, waveH), $"🛡️ WAVE {spawner.CurrentWaveNumber} CLEARED! Next wave in {sec}s — Focus on puzzle!", _subStyle);
+                    GUI.Label(new Rect(wx, wy, waveW, waveH), $"WAVE {spawner.CurrentWaveNumber} CLEARED! Next wave in {sec}s — Focus on puzzle!", _subStyle);
                 }
                 else if (spawner.AliveCount > 0)
                 {
                     DrawGlass(new Rect(wx, wy, waveW, waveH), new Color(0.18f, 0.04f, 0.04f, 0.92f), new Color(1.0f, 0.35f, 0.2f, 0.95f));
-                    GUI.Label(new Rect(wx, wy, waveW, waveH), $"⚠️ WAVE {spawner.CurrentWaveNumber}: {spawner.AliveCount} ENEMIES ATTACKING! [TAB] TO FIGHT", _subStyle);
+                    GUI.Label(new Rect(wx, wy, waveW, waveH), $"WAVE {spawner.CurrentWaveNumber}: {spawner.AliveCount} ENEMIES ATTACKING! [TAB] TO FIGHT", _subStyle);
                 }
             }
 
@@ -178,32 +192,12 @@ namespace Echoes.Painterly.Level3
                 float by = Screen.height - btnH - 24f;
 
                 DrawGlass(new Rect(bx, by, btnW, btnH), new Color(0.04f, 0.18f, 0.06f, 0.95f), new Color(0.20f, 0.96f, 0.42f, 1.0f));
-                if (GUI.Button(new Rect(bx, by, btnW, btnH), "⚔ [A] GREEN ATTACK", _btnStyle))
+                if (GUI.Button(new Rect(bx, by, btnW, btnH), "[A] GREEN ATTACK", _btnStyle))
                 {
                     if (Echoes.Painterly.Level2.BlueBrushShooter.Instance != null)
                     {
                         Echoes.Painterly.Level2.BlueBrushShooter.Instance.TriggerAttack();
                     }
-                }
-            }
-
-            // Initial Welcome Card (Only shown early before player begins terminal puzzle)
-            if (!_hideWelcomeCard && (TerminalInteractable.Instance == null || !TerminalInteractable.Instance.IsActivated))
-            {
-                float cardW = 680f;
-                float cardH = 180f;
-                float cx = (Screen.width - cardW) * 0.5f;
-                float cy = Screen.height - 210f;
-
-                DrawGlass(new Rect(cx, cy, cardW, cardH), new Color(0.02f, 0.07f, 0.15f, 0.92f), new Color(0.25f, 0.90f, 1.0f, 0.95f));
-
-                GUI.Label(new Rect(cx, cy + 14f, cardW, 32f), "★ LEVEL 3: AZURE SHORES & RUINED TERMINAL ★", _titleStyle);
-                GUI.Label(new Rect(cx, cy + 50f, cardW, 24f), "Find the ancient ruined terminal on the shore. Press [E] to start the subgame.", _subStyle);
-                GUI.Label(new Rect(cx, cy + 74f, cardW, 24f), "Solve the bubble puzzle to restore color to the sea while repelling enemy waves!", _subStyle);
-
-                if (GUI.Button(new Rect(cx + cardW - 130f, cy + 130f, 110f, 34f), "DISMISS", _btnStyle))
-                {
-                    _hideWelcomeCard = true;
                 }
             }
         }
@@ -236,7 +230,7 @@ namespace Echoes.Painterly.Level3
             GUI.color = prev;
 
             // HP text
-            GUI.Label(new Rect(x, y, barW, barH), $"♥ ARI HEALTH  {currentHp} / {maxHp}", _hpStyle);
+            GUI.Label(new Rect(x, y, barW, barH), $"ARI HEALTH  {currentHp} / {maxHp}", _hpStyle);
 
             // Puzzle / Combat Indicator button directly below
             float modeY = y + barH + 6f;
@@ -246,14 +240,14 @@ namespace Echoes.Painterly.Level3
             Color modeBorder = isPuzzle ? new Color(0.25f, 0.95f, 1.0f, 0.9f) : new Color(1.0f, 0.6f, 0.2f, 0.9f);
             Color modeBg = isPuzzle ? new Color(0.02f, 0.15f, 0.25f, 0.90f) : new Color(0.25f, 0.10f, 0.02f, 0.90f);
             DrawGlass(new Rect(x, modeY, modeW, modeH), modeBg, modeBorder);
-            string modeStr = isPuzzle ? "★ PUZZLE ACTIVE [TAB]" : "⚔ COMBAT ACTIVE [TAB]";
+            string modeStr = isPuzzle ? "[PUZZLE ACTIVE] (TAB)" : "[COMBAT ACTIVE] (TAB)";
             GUI.Label(new Rect(x, modeY, modeW, modeH), modeStr, _terminalTitleStyle);
 
             // Unlocked pigments directly below mode indicator
             float unlockY = modeY + modeH + 6f;
             float unlockH = 24f;
             DrawGlass(new Rect(x, unlockY, modeW, unlockH), new Color(0.02f, 0.08f, 0.12f, 0.92f), new Color(0.2f, 0.96f, 0.4f, 0.95f));
-            GUI.Label(new Rect(x, unlockY, modeW, unlockH), "🎨 UNLOCKED: 🔴 RED ✓ | 🟢 GREEN ✓", _unlockedStyle);
+            GUI.Label(new Rect(x, unlockY, modeW, unlockH), "UNLOCKED: RED [✓] | GREEN [✓]", _unlockedStyle);
         }
 
         private void DrawMinigameOverlay()

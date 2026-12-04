@@ -141,6 +141,9 @@ namespace Echoes.Painterly
         {
             ColorRestoreTarget.SetSealed(false);
             Unsealed = true;
+            GameSaveManager.UnlockLevel(2);
+            GameSaveManager.HasBlueColor = true;
+            LevelState.Completed = true;
 
             var all = ColorRestoreTarget.AllActive;
             _flooded.Clear();
@@ -151,23 +154,9 @@ namespace Echoes.Painterly
 
             for (int j = 0; j < _flooded.Count; j++)
             {
-                _flooded[j].RestoreTo(villageAmount, villageSeconds);
+                _flooded[j].RestoreTo(1f, 4f);
             }
             FloodedTargets = _flooded.Count;
-
-            LevelState.Completed = true;
-            VanquishCrawlers();
-
-            AriFollowCamera cam = Object.FindAnyObjectByType<AriFollowCamera>(FindObjectsInactive.Include);
-            if (cam != null)
-            {
-                cam.StartVictoryCinematic(transform.position);
-            }
-
-            if (log)
-            {
-                Debug.Log("[Echoes] LEVEL 1 COMPLETE! The village has begun to regain its color.");
-            }
         }
 
         private void VanquishCrawlers()
@@ -175,10 +164,7 @@ namespace Echoes.Painterly
             InkCrawler[] crawlers = Object.FindObjectsByType<InkCrawler>(FindObjectsInactive.Include);
             for (int i = 0; i < crawlers.Length; i++)
             {
-                if (crawlers[i] != null)
-                {
-                    crawlers[i].Die();
-                }
+                if (crawlers[i] != null) crawlers[i].Die();
             }
         }
 

@@ -89,7 +89,7 @@ MonoBehaviour:
   flapAngle: 35
   bobHeight: 0.25
   bobSpeed: 8
-  visualRoot: {fileID: 0}
+  visualRoot: {fileID: 4241794272423617407}
   wingLeft: {fileID: 0}
   wingRight: {fileID: 0}
 --- !u!114 &3004433351064893510

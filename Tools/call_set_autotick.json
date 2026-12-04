@@ -1,0 +1,6 @@
+{
+  "tool": "set_autotick",
+  "args": {
+    "enabled": true
+  }
+}

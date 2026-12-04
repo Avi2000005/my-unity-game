@@ -174,6 +174,7 @@ namespace Echoes.Painterly
         public float HuntingSeconds { get; private set; }
         public bool EverNoticed { get; private set; }
         public bool Retired { get; private set; }
+        public bool IsDead => Retired || _state == State.Spent;
         public bool LastHitWasBrush { get; private set; }
         public float LastPushMetres { get; private set; }
 
@@ -634,8 +635,11 @@ namespace Echoes.Painterly
             Vector3 spawnOrigin = transform.position + Vector3.up * 0.45f + transform.forward * 0.55f;
             Vector3 targetDir = (aimTarget - spawnOrigin).normalized;
 
-            // Spawn ink projectile flying towards Ari just like Level 2!
+            // Spawn ink magic projectile flying towards Ari just like Level 2!
             Echoes.Painterly.Level2.InkSplashProjectile.Spawn(spawnOrigin, targetDir, speed: inkProjectileSpeed, range: inkProjectileRange, damage: inkDamage);
+
+            // Play prioritized crawler attack SFX (Priority 1)
+            CombatAudioManager.PlayEnemyAttackSound(CombatAudioManager.EnemyPowerLevel.Crawler);
 
             // Muzzle burst VFX
             Echoes.Painterly.BrushStrokeFx.Spawn(spawnOrigin, targetDir, 1.4f);

@@ -159,7 +159,7 @@ namespace Echoes.Painterly
     	{
     		get
     		{
-    			if (_awake)
+    			if (_awake && !WakeDialogueActive)
     			{
     				return follows;
     			}
@@ -248,30 +248,23 @@ namespace Echoes.Painterly
 
     	public static MonoCompanion FindInLevel()
     	{
-    		GameObject val = GameObject.Find("Mono");
-    		if ((Object)(object)val != (Object)null)
-    		{
-    			MonoCompanion component = val.GetComponent<MonoCompanion>();
-    			if ((Object)(object)component != (Object)null)
-    			{
-    				return component;
-    			}
-    		}
-    		GameObject val2 = GameObject.Find("L1_Cast");
-    		if ((Object)(object)val2 != (Object)null)
-    		{
-    			Transform val3 = val2.transform.Find("Mono");
-    			if ((Object)(object)val3 != (Object)null)
-    			{
-    				return ((Component)val3).GetComponent<MonoCompanion>();
-    			}
-    		}
+    		// FindAnyObjectByType with Include finds DISABLED GameObjects too.
+    		// Mono starts inactive (disabled) until the sleeping tree is painted.
+    		// GameObject.Find() CANNOT find disabled/inactive objects,
+    		// so the original code returned null and Mono never appeared in Level 1.
+    		MonoCompanion direct = Object.FindAnyObjectByType<MonoCompanion>((FindObjectsInactive)1);
+    		if ((Object)(object)direct != (Object)null) return direct;
     		return null;
     	}
 
     	private void Awake()
     	{
     		Bind();
+    		var col = GetComponent<Collider>();
+    		if (col != null) col.isTrigger = true;
+    		var cc = GetComponent<CharacterController>();
+    		if (cc != null) cc.enabled = false;
+
     		if ((Object)(object)ari == (Object)null)
     		{
     			GameObject val = GameObject.Find("Ari");
@@ -282,19 +275,90 @@ namespace Echoes.Painterly
     		}
     	}
 
+    	public float GetGroundY(Vector3 pos)
+    	{
+    		float playerY = (ari != null) ? ari.position.y : pos.y;
+    		float startY = playerY + 2.5f;
+    		Ray ray = new Ray(new Vector3(pos.x, startY, pos.z), Vector3.down);
+    		RaycastHit[] hits = Physics.RaycastAll(ray, 8f, ~0, QueryTriggerInteraction.Ignore);
+
+    		float bestY = float.MinValue;
+    		bool foundGround = false;
+
+    		for (int i = 0; i < hits.Length; i++)
+    		{
+    			Collider c = hits[i].collider;
+    			if (c == null || c.isTrigger) continue;
+    			if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
+    			if (ari != null && (c.transform == ari || c.transform.IsChildOf(ari))) continue;
+
+    			if (hits[i].point.y > bestY)
+    			{
+    				bestY = hits[i].point.y;
+    				foundGround = true;
+    			}
+    		}
+
+    		if (!foundGround)
+    		{
+    			bestY = playerY;
+    		}
+
+    		return bestY + 0.05f;
+    	}
+
+    	private void Start()
+    	{
+    		Bind();
+    		if ((Object)(object)ari == (Object)null)
+    		{
+    			GameObject val = GameObject.Find("Ari");
+    			if ((Object)(object)val != (Object)null)
+    			{
+    				ari = val.transform;
+    			}
+    		}
+
+    		// Ensure proper companion scale (~1.2m tall, Ari's chest)
+    		transform.localScale = new Vector3(0.75f, 0.75f, 0.75f);
+
+    		// Ensure ColorRestoreTarget is never suppressing Mono's colors
+    		ColorRestoreTarget crt = GetComponent<ColorRestoreTarget>();
+    		if (crt != null) Destroy(crt);
+
+    		// Apply vibrant Cast_Mono material and clear any property blocks
+    		Material monoMat = Resources.Load<Material>("Cast_Mono");
+    		Renderer[] rends = GetComponentsInChildren<Renderer>(true);
+    		for (int i = 0; i < rends.Length; i++)
+    		{
+    			rends[i].enabled = true;
+    			rends[i].SetPropertyBlock(null);
+    			if (monoMat != null)
+    			{
+    				rends[i].sharedMaterial = monoMat;
+    			}
+    		}
+    	}
+
     	public void Bind()
     	{
     		if ((Object)(object)_animator == (Object)null)
     		{
-    			_animator = ((Component)this).GetComponent<Animator>();
+    			_animator = ((Component)this).GetComponentInChildren<Animator>();
     		}
     		if (!((Object)(object)_animator == (Object)null))
     		{
-    			_hasController = (Object)(object)_animator.runtimeAnimatorController != (Object)null;
-    			if (!_hasController && Application.isPlaying)
+    			if ((Object)(object)_animator.runtimeAnimatorController == (Object)null)
     			{
-    				Debug.LogWarning((object)"[Echoes] Mono has an Animator but no controller. He will stand in his bind pose, which is arms out and legs together — a scarecrow, not a character. Run Tools/Echoes/Build Cast Controllers.", (Object)(object)this);
+    				RuntimeAnimatorController ctl = Resources.Load<RuntimeAnimatorController>("Mono");
+    				if ((Object)(object)ctl != (Object)null)
+    				{
+    					_animator.runtimeAnimatorController = ctl;
+    				}
     			}
+    			_animator.applyRootMotion = false;
+    			_animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+    			_hasController = (Object)(object)_animator.runtimeAnimatorController != (Object)null;
     		}
     	}
 
@@ -305,8 +369,64 @@ namespace Echoes.Painterly
     		{
     			_awake = true;
     			((Component)this).gameObject.SetActive(true);
+
+    			if ((Object)(object)ari == (Object)null)
+    			{
+    				GameObject ariGo = GameObject.Find("Ari");
+    				if (ariGo != null) ari = ariGo.transform;
+    			}
+
+    			Transform self = ((Component)this).transform;
+
+    			// Position Mono clearly in front of Ari, facing him on the ground
+    			if ((Object)(object)ari != (Object)null)
+    			{
+    				Vector3 spawn = ari.position + (ari.forward * 1.8f) + (ari.right * 0.9f);
+    				spawn.y = GetGroundY(spawn);
+    				self.position = spawn;
+
+    				Vector3 lookDir = (ari.position - spawn);
+    				lookDir.y = 0f;
+    				if (lookDir.sqrMagnitude > 0.01f)
+    				{
+    					self.rotation = Quaternion.LookRotation(lookDir.normalized, Vector3.up);
+    				}
+    			}
+
+    			// Reset any wildly tilted child bones
+    			foreach (Transform child in self.GetComponentsInChildren<Transform>(true))
+    			{
+    				if (child == self) continue;
+    				Vector3 e = child.localEulerAngles;
+    				float ax = e.x > 180f ? e.x - 360f : e.x;
+    				float az = e.z > 180f ? e.z - 360f : e.z;
+    				if (Mathf.Abs(ax) > 60f || Mathf.Abs(az) > 60f)
+    				{
+    					child.localRotation = Quaternion.identity;
+    				}
+    			}
+
+    			// Companion scale (reaches Ari's chest, ~1.2m tall)
+    			self.localScale = new Vector3(0.75f, 0.75f, 0.75f);
+
+    			// Remove ColorRestoreTarget from Mono so he is never forced to greyscale
+    			ColorRestoreTarget crt = self.GetComponent<ColorRestoreTarget>();
+    			if (crt != null) Destroy(crt);
+
+    			// Apply vibrant Cast_Mono material to all renderers and clear any property blocks
+    			Material monoMat = Resources.Load<Material>("Cast_Mono");
+    			Renderer[] rends = self.GetComponentsInChildren<Renderer>(true);
+    			for (int i = 0; i < rends.Length; i++)
+    			{
+    				rends[i].enabled = true;
+    				rends[i].SetPropertyBlock(null);
+    				if (monoMat != null)
+    				{
+    					rends[i].sharedMaterial = monoMat;
+    				}
+    			}
+
     			BeatPrompt.AlsoClearOnSkip(SkipLine);
-    			FitToAribust();
     			if ((Object)(object)_animator != (Object)null && _hasController)
     			{
     				_animator.SetTrigger(AwakeId);
@@ -352,7 +472,17 @@ namespace Echoes.Painterly
     		_current = text;
     		_showing = "";
     		_reveal = 0f;
-    		_lineUntil = Time.time + 14f;
+    		_lineUntil = Time.time + 999f; // wake dialogue never auto-expires
+
+    		AudioClip clip = VoiceoverManager.Instance.PlayVoiceForLine("Mono", text);
+    		if (clip != null && clip.length > 0.5f)
+    		{
+    			revealPerSecond = Mathf.Max(6f, (float)text.Length / Mathf.Max(0.5f, clip.length - 0.25f));
+    		}
+    		else
+    		{
+    			revealPerSecond = 26f;
+    		}
 
     		if ((Object)(object)_animator != (Object)null && _hasController)
     		{
@@ -406,7 +536,19 @@ namespace Echoes.Painterly
     		_current = text;
     		_showing = "";
     		_reveal = 0f;
-    		_lineUntil = Time.time + 5.5f;
+
+    		AudioClip clip = VoiceoverManager.Instance.PlayVoiceForLine("Mono", text);
+    		if (clip != null && clip.length > 0.5f)
+    		{
+    			revealPerSecond = Mathf.Max(6f, (float)text.Length / Mathf.Max(0.5f, clip.length - 0.25f));
+    			_lineUntil = Time.time + clip.length + 1.2f;
+    		}
+    		else
+    		{
+    			revealPerSecond = 26f;
+    			_lineUntil = Time.time + 5.5f;
+    		}
+
     		if ((Object)(object)_animator != (Object)null && _hasController)
     		{
     			_animator.SetTrigger(TalkId);
@@ -587,6 +729,7 @@ namespace Echoes.Painterly
 
     	private void ClearLine()
     	{
+    		VoiceoverManager.Instance.StopVoice();
     		_current = "";
     		_showing = "";
     		_reveal = 0f;
@@ -715,21 +858,20 @@ namespace Echoes.Painterly
     			ReportSpeed(0f);
     			return;
     		}
-    		Vector3 val2 = _target.position - transform.position;
-    		val2.y = 0f;
-    		float magnitude = val2.magnitude;
-    		if (magnitude < followDistance * 0.7f)
+    		// Follow beside Ari (1.35m to the right, slightly back) so Mono is always in view and never inside Ari
+    		Vector3 desiredTarget = _target.position + (_target.right * 1.35f) - (_target.forward * 0.4f);
+    		Vector3 toDesired = desiredTarget - transform.position;
+    		toDesired.y = 0f;
+    		float dist = toDesired.magnitude;
+    		if (dist > 0.45f)
     		{
-    			float num = Mathf.Clamp01((magnitude - followDistance * 0.35f) / Mathf.Max(0.001f, followDistance * 0.35f));
-    			Move(transform, val2.normalized, followSpeed * num, dt);
-    		}
-    		else if (magnitude < 0.05f)
-    		{
-    			ReportSpeed(0f);
+    			float speed = Mathf.Min(followSpeed, dist * 2.0f);
+    			Move(transform, toDesired.normalized, speed, dt);
     		}
     		else
     		{
-    			Move(transform, val2.normalized, followSpeed, dt);
+    			ReportSpeed(0f);
+    			StandOnGround(transform);
     		}
     	}
 
@@ -762,22 +904,11 @@ namespace Echoes.Painterly
 
     	private void StandOnGround(Transform t)
     	{
-    		//IL_000a: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_000f: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0019: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_001e: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0023: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_003b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0047: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0066: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_006b: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0070: Unknown result type (might be due to invalid IL or missing references)
-    		//IL_0080: Unknown result type (might be due to invalid IL or missing references)
-    		RaycastHit val = default;
-    		if (walkOnGround && Physics.Raycast(t.position + Vector3.up * 1.5f, Vector3.down, out val, groundProbe + 2.0f, -1, (QueryTriggerInteraction)1))
+    		if (walkOnGround)
     		{
+    			float gY = GetGroundY(t.position);
     			Vector3 position = t.position;
-    			position.y = val.point.y + 0.28f;
+    			position.y = gY;
     			t.position = position;
     		}
     	}
@@ -809,40 +940,47 @@ namespace Echoes.Painterly
     		if (drawSubtitle && !string.IsNullOrEmpty(_current) && !string.IsNullOrEmpty(_showing) && _awake)
     		{
     			EnsureStyle();
-    			float num = BeatText.PromptWidth(subtitleWidth);
-    			float num2 = (float)Screen.height * (1f - subtitleAt.y);
-    			// Paged at the full 5x size rather than shrunk to fit. Mono's lines
-    			// are the longest in the level and they are the ones that were
-    			// falling to roughly half size.
-    			var pages = BeatText.Pages(_style, _showing, num, BeatText.MaxBlock, BeatText.SubtitleTarget);
-    			if (pages == null || pages.Count == 0) return;
-    			int pageIdx = Mathf.Clamp(BeatText.PageOf(_showing, pages), 0, pages.Count - 1);
-    			string shown = pages[pageIdx];
-    			// The target, not a fit result: a page is built to fit at exactly
-    			// SubtitleTarget, so fitting it again could only shrink it.
-    			int num3 = BeatText.SubtitleTarget;
-    			GUIStyle val = new GUIStyle(_style)
+    			float boxW = Mathf.Min((float)Screen.width * 0.86f, 960f);
+    			int fontSize = BeatText.SubtitleTarget;
+    			GUIStyle textStyle = new GUIStyle(_style)
     			{
-    				fontSize = num3
+    				fontSize = fontSize,
+    				alignment = TextAnchor.MiddleCenter,
+    				wordWrap = true
     			};
-    			float num4 = BeatText.Height(val, shown, num);
-    			Rect val2 = new Rect(((float)Screen.width - num) * subtitleAt.x, num2 - num4, num, num4);
-    			GUIStyle val3 = new GUIStyle(val);
-    			val3.normal.textColor = new Color(0f, 0f, 0f, 0.9f);
-    			GUI.Label(new Rect(val2.x + 3f, val2.y + 3f, val2.width, val2.height), shown, val3);
-    			GUI.Label(val2, shown, val);
-    			if (_showing.Length > 0)
-    			{
-    				int num5 = Mathf.Max(10, num3 / 2);
-    				float num6 = (float)num5 * 1.5f;
-    				Rect val4 = new Rect(val2.x, val2.y - num6, val2.width, num6);
-    				GUIStyle val5 = new GUIStyle(val)
-    				{
-    					fontSize = num5
-    				};
-    				val5.normal.textColor = new Color(0.8f, 0.8f, 0.77f);
-    				GUI.Label(val4, "Mono", val5);
-    			}
+
+    			// Calculate full height based on _current so the box does not jump as letters type
+    			float fullTextH = textStyle.CalcHeight(new GUIContent(_current), boxW - 60f);
+    			float boxH = Mathf.Max(68f, fullTextH + 34f);
+    			float boxX = ((float)Screen.width - boxW) * 0.5f;
+    			float boxY = (float)Screen.height - boxH - (WakeDialogueActive ? 52f : 24f);
+
+    			Rect boxRect = new Rect(boxX, boxY, boxW, boxH);
+
+    			// Dark translucent backdrop
+    			Color prevColor = GUI.color;
+    			GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.92f);
+    			GUI.DrawTexture(boxRect, Texture2D.whiteTexture);
+
+    			// Top cyan accent line
+    			GUI.color = new Color(0.25f, 0.75f, 1f, 0.85f);
+    			GUI.DrawTexture(new Rect(boxRect.x, boxRect.y, boxRect.width, 2.5f), Texture2D.whiteTexture);
+
+    			// Mono Name Tag Badge
+    			Rect nameRect = new Rect(boxX + 20f, boxY - 13f, 85f, 22f);
+    			GUI.color = new Color(0.12f, 0.35f, 0.55f, 0.95f);
+    			GUI.DrawTexture(nameRect, Texture2D.whiteTexture);
+    			GUI.color = prevColor;
+
+    			GUIStyle nameStyle = BeatText.Make(TextAnchor.MiddleCenter, Mathf.RoundToInt(12f * BeatText.ScreenScale), true, new Color(0.4f, 0.95f, 1f));
+    			GUI.Label(nameRect, "MONO", nameStyle);
+
+    			// Subtitle text with soft shadow
+    			Rect textRect = new Rect(boxX + 30f, boxY + 16f, boxW - 60f, fullTextH);
+    			GUIStyle shadowStyle = new GUIStyle(textStyle);
+    			shadowStyle.normal.textColor = new Color(0f, 0f, 0f, 0.95f);
+    			GUI.Label(new Rect(textRect.x + 1.5f, textRect.y + 1.5f, textRect.width, textRect.height), _showing, shadowStyle);
+    			GUI.Label(textRect, _showing, textStyle);
     		}
 
     		if (WakeDialogueActive)
@@ -851,7 +989,7 @@ namespace Echoes.Painterly
     			GUIStyle hintStyle = BeatText.Make(TextAnchor.MiddleCenter, Mathf.RoundToInt(14f * BeatText.ScreenScale), false, new Color(0.95f, 0.95f, 0.9f, 0.95f));
     			float hintW = 380f;
     			float hintH = 26f;
-    			Rect hintRect = new Rect(((float)Screen.width - hintW) * 0.5f, (float)Screen.height - 42f, hintW, hintH);
+    			Rect hintRect = new Rect(((float)Screen.width - hintW) * 0.5f, (float)Screen.height - 40f, hintW, hintH);
     			Color prevColor = GUI.color;
     			GUI.color = new Color(0.04f, 0.04f, 0.06f, 0.85f);
     			GUI.DrawTexture(hintRect, Texture2D.whiteTexture);

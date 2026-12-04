@@ -439,6 +439,9 @@ namespace Echoes.Painterly.Level2
             // Spawn ink magic projectile flying towards Ari at 12 m/s
             InkSplashProjectile.Spawn(spawnOrigin, targetDir, speed: 12f, range: 10f, damage: dmg);
 
+            // Play prioritized crawler attack SFX (Priority 1)
+            CombatAudioManager.PlayEnemyAttackSound(CombatAudioManager.EnemyPowerLevel.Crawler);
+
             // If Ari is in close melee range (<= 1.8m), also apply melee damage directly
             if (p != null && Vector3.Distance(transform.position, p.position) <= 1.8f)
             {

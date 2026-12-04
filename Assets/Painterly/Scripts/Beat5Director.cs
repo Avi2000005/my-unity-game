@@ -224,7 +224,7 @@ namespace Echoes.Painterly
                 Now = Phase.Rising;
                 BeginEntrance();
 
-                BeatPrompt.Show("⚠️ INK CRAWLERS! Hold [SHIFT] to sprint fast and avoid their attacks! Reach the red fragment!", 7f);
+                BeatPrompt.Show("[!] INK CRAWLERS! Hold [SHIFT] to sprint fast and avoid their attacks! Reach the red fragment!", 7f);
 
                 if (mono != null)
                 {

@@ -12,6 +12,7 @@ namespace Echoes.Painterly.Level2
     ///   Fragment 2: Rewarded after defeating Ambush 2 (Smudge Bats)
     ///   Fragment 3: Hidden in the western clearing near the Master Painting Ruins
     /// </summary>
+    [RequireComponent(typeof(SphereCollider))]
     [AddComponentMenu("Echoes/Level 2/Fragment Pickup")]
     public class FragmentPickup : MonoBehaviour, Echoes.Painterly.IInteractable
     {
@@ -43,11 +44,30 @@ namespace Echoes.Painterly.Level2
         private Transform _player;
         private float _baseY;
         private Transform _shardVisual;
+        private SphereCollider _col;
 
         private void Awake()
         {
             // Reset state on awake for clean restart/play
             IsCollected = false;
+            EnsureCollider();
+        }
+
+        private void EnsureCollider()
+        {
+            if (_col == null)
+            {
+                _col = GetComponent<SphereCollider>();
+                if (_col == null)
+                {
+                    _col = gameObject.AddComponent<SphereCollider>();
+                }
+            }
+            if (_col != null)
+            {
+                _col.isTrigger = true;
+                _col.radius = pickupRange;
+            }
         }
 
         private void Start()
@@ -130,9 +150,7 @@ namespace Echoes.Painterly.Level2
                 }
             }
 
-            SphereCollider sc = gameObject.GetComponent<SphereCollider>() ?? gameObject.AddComponent<SphereCollider>();
-            sc.isTrigger = true;
-            sc.radius = pickupRange;
+            EnsureCollider();
         }
 
         private void Update()

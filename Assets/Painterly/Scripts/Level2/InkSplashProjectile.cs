@@ -17,28 +17,30 @@ namespace Echoes.Painterly.Level2
         private float _speed = 12f;
         private float _maxRange = 10f;
         private int _damage = 10;
+        private float _scale = 1.0f;
         private Vector3 _startPosition;
         private Vector3 _direction;
         private bool _hasHit;
         private GameObject _orbVisual;
         private Transform _playerTransform;
 
-        public static InkSplashProjectile Spawn(Vector3 origin, Vector3 direction, float speed = 12f, float range = 10f, int damage = 10)
+        public static InkSplashProjectile Spawn(Vector3 origin, Vector3 direction, float speed = 12f, float range = 10f, int damage = 10, float scale = 1.0f)
         {
             GameObject projObj = new GameObject("InkSplash_Projectile");
             projObj.transform.position = origin;
 
             InkSplashProjectile proj = projObj.AddComponent<InkSplashProjectile>();
-            proj.Initialize(direction, speed, range, damage);
+            proj.Initialize(direction, speed, range, damage, scale);
             return proj;
         }
 
-        public void Initialize(Vector3 direction, float speed, float range, int damage)
+        public void Initialize(Vector3 direction, float speed, float range, int damage, float scale = 1.0f)
         {
             _direction = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector3.forward;
             _speed = speed;
             _maxRange = range;
             _damage = damage;
+            _scale = Mathf.Max(0.2f, scale);
             _startPosition = transform.position;
             transform.forward = _direction;
 
@@ -67,7 +69,7 @@ namespace Echoes.Painterly.Level2
             _orbVisual.name = "InkOrb";
             _orbVisual.transform.SetParent(transform, false);
             _orbVisual.transform.localPosition = Vector3.zero;
-            _orbVisual.transform.localScale = new Vector3(0.5f, 0.5f, 0.6f);
+            _orbVisual.transform.localScale = new Vector3(0.5f, 0.5f, 0.6f) * _scale;
             Destroy(_orbVisual.GetComponent<Collider>());
 
             Renderer rend = _orbVisual.GetComponent<Renderer>();
@@ -99,7 +101,7 @@ namespace Echoes.Painterly.Level2
             Light l = lightObj.AddComponent<Light>();
             l.type = LightType.Point;
             l.color = new Color(0.25f, 0.1f, 0.5f);
-            l.range = 2.5f;
+            l.range = 2.5f * _scale;
             l.intensity = 2.0f;
         }
 
@@ -113,7 +115,8 @@ namespace Echoes.Painterly.Level2
             if (_playerTransform != null)
             {
                 Vector3 playerCenter = _playerTransform.position + Vector3.up * 0.9f;
-                if (Vector3.Distance(transform.position, playerCenter) <= 1.0f)
+                float hitRadius = 1.0f * Mathf.Max(1.0f, _scale * 0.85f);
+                if (Vector3.Distance(transform.position, playerCenter) <= hitRadius)
                 {
                     HitPlayer(_playerTransform.gameObject, transform.position);
                     return;
@@ -124,7 +127,8 @@ namespace Echoes.Painterly.Level2
             Vector3 nextPos = transform.position + _direction * step;
 
             // 2. SphereCast collision check against Ari's collider or environment
-            if (Physics.SphereCast(transform.position, 0.35f, _direction, out RaycastHit hit, step, ~0, QueryTriggerInteraction.Ignore))
+            float sphereRadius = 0.35f * Mathf.Max(1.0f, _scale * 0.75f);
+            if (Physics.SphereCast(transform.position, sphereRadius, _direction, out RaycastHit hit, step, ~0, QueryTriggerInteraction.Ignore))
             {
                 // Ignore enemy crawlers
                 if (!hit.collider.GetComponentInParent<InkCrawlerL2AI>() && !hit.collider.GetComponentInParent<Echoes.Painterly.InkCrawler>())

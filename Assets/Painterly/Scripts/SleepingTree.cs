@@ -144,6 +144,11 @@ namespace Echoes.Painterly
                 {
                     _brush = Camera.main.GetComponent<BrushPainter>();
                 }
+                if (_brush != null)
+                {
+                    _brush.Stroked -= OnStroked;
+                    _brush.Stroked += OnStroked;
+                }
             }
             if (mono == null)
             {
@@ -169,15 +174,22 @@ namespace Echoes.Painterly
             if (Beat1Intro.IntroActive) return;
             if (!_awoken)
             {
-                if (!_resolved)
+                if (!_resolved || _brush == null || _ari == null || mono == null)
                 {
                     Resolve();
                 }
-                if (_brush != null && _ari != null)
+                if (_ari != null)
                 {
                     if (AriIsClose())
                     {
                         BeatPrompt.Show(promptText);
+                        var mouse = UnityEngine.InputSystem.Mouse.current;
+                        var kb = UnityEngine.InputSystem.Keyboard.current;
+                        if ((mouse != null && mouse.leftButton.wasPressedThisFrame) ||
+                            (kb != null && (kb.eKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)))
+                        {
+                            Wake("Ari stroked/interacted at the tree").Log("direct close interaction", log, this);
+                        }
                     }
                     else if (BeatPrompt.Current == promptText)
                     {
@@ -222,6 +234,10 @@ namespace Echoes.Painterly
             {
                 BrushStrokeFx.Spawn(_point, Vector3.up, burstRadius * 0.5f);
                 targets = 1;
+            }
+            if (mono == null)
+            {
+                mono = MonoCompanion.FindInLevel();
             }
             if (mono != null)
             {

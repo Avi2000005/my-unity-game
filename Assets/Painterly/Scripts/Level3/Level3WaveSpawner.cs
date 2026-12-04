@@ -17,6 +17,7 @@ namespace Echoes.Painterly.Level3
         [Header("Prefabs")]
         [SerializeField] private GameObject crawlerPrefab;
         [SerializeField] private GameObject batPrefab;
+        [SerializeField] private GameObject voidBrutPrefab;
 
         [Header("Terminal & Spawn Points")]
         [SerializeField] private Transform terminalTransform;
@@ -62,6 +63,8 @@ namespace Echoes.Painterly.Level3
             if (crawler != null && crawler.IsDead) return false;
             var bat = enemy.GetComponent<SmudgeBatAI>();
             if (bat != null && bat.IsDead) return false;
+            var brut = enemy.GetComponent<VoidBrutAI>();
+            if (brut != null && brut.IsDead) return false;
             return true;
         }
 
@@ -95,6 +98,10 @@ namespace Echoes.Painterly.Level3
             if (batPrefab == null)
             {
                 batPrefab = Resources.Load<GameObject>("SmudgeBatL2");
+            }
+            if (voidBrutPrefab == null)
+            {
+                voidBrutPrefab = Resources.Load<GameObject>("VoidBrut");
             }
         }
 
@@ -143,7 +150,7 @@ namespace Echoes.Painterly.Level3
                 _waveCooldownTimer = 0f;
                 int enemiesToSpawn = Config.enemiesPerWave;
 
-                Debug.Log($"[Echoes] === Starting Wave {_currentWaveNumber}! Spawning {enemiesToSpawn} enemies... ===");
+                Debug.Log($"[Echoes] === Starting Wave {_currentWaveNumber}! Spawning {enemiesToSpawn} enemies (including Void Brut)... ===");
 
                 // Spawn enemies 1-by-1 with stagger
                 for (int i = 0; i < enemiesToSpawn; i++)
@@ -152,9 +159,36 @@ namespace Echoes.Painterly.Level3
 
                     if (_aliveEnemies.Count < Config.maxAliveEnemies)
                     {
-                        // Alternate between crawler and bat
-                        bool spawnBat = (_currentWaveNumber + i) % 2 == 1;
-                        SpawnSingleEnemy(spawnBat);
+                        // In every wave:
+                        // Slot 0: Void Brut (if not already alive on field; otherwise Smudge Bat)
+                        // Slot 1: Smudge Bat (guaranteed aerial flying threat!)
+                        // Slot 2: Ink Crawler (ground swarm threat!)
+                        // Slot 3+: Alternates between Bat and Crawler
+                        if (i == 0)
+                        {
+                            bool brutAlreadyAlive = _aliveEnemies.Exists(e => e != null && e.GetComponent<VoidBrutAI>() != null && !e.GetComponent<VoidBrutAI>().IsDead);
+                            if (!brutAlreadyAlive && voidBrutPrefab != null)
+                            {
+                                SpawnSingleEnemy(EnemyType.VoidBrut);
+                            }
+                            else
+                            {
+                                SpawnSingleEnemy(EnemyType.Bat);
+                            }
+                        }
+                        else if (i == 1)
+                        {
+                            SpawnSingleEnemy(EnemyType.Bat);
+                        }
+                        else if (i == 2)
+                        {
+                            SpawnSingleEnemy(EnemyType.Crawler);
+                        }
+                        else
+                        {
+                            bool spawnBat = (i % 2 == 1);
+                            SpawnSingleEnemy(spawnBat ? EnemyType.Bat : EnemyType.Crawler);
+                        }
                     }
 
                     yield return new WaitForSeconds(Config.enemyStaggerDelay);
@@ -189,19 +223,42 @@ namespace Echoes.Painterly.Level3
             }
         }
 
-        private void SpawnSingleEnemy(bool isBat)
+        public enum EnemyType { Crawler, Bat, VoidBrut }
+
+        public void SpawnSingleEnemy(EnemyType type)
         {
-            GameObject prefab = isBat ? batPrefab : crawlerPrefab;
+            GameObject prefab;
+            string enemyName;
+            bool isFlying = false;
+
+            switch (type)
+            {
+                case EnemyType.VoidBrut:
+                    prefab = voidBrutPrefab != null ? voidBrutPrefab : crawlerPrefab;
+                    enemyName = "VoidBrut_Wave";
+                    break;
+                case EnemyType.Bat:
+                    prefab = batPrefab;
+                    enemyName = "SmudgeBat_Wave";
+                    isFlying = true;
+                    break;
+                case EnemyType.Crawler:
+                default:
+                    prefab = crawlerPrefab;
+                    enemyName = "InkCrawler_Wave";
+                    break;
+            }
+
             if (prefab == null) return;
 
             Vector3 center = terminalTransform != null ? terminalTransform.position : transform.position;
             float angle = Random.Range(0f, 360f) * Mathf.Deg2Rad;
-            float radius = Random.Range(6.0f, 9.5f);
+            float radius = Random.Range(7.0f, 10.5f);
             float groundY = 0.65f;
-            Vector3 spawnPos = center + new Vector3(Mathf.Cos(angle) * radius, isBat ? 3.8f : groundY, Mathf.Sin(angle) * radius);
+            Vector3 spawnPos = center + new Vector3(Mathf.Cos(angle) * radius, isFlying ? 3.8f : groundY, Mathf.Sin(angle) * radius);
 
             GameObject enemy = Instantiate(prefab, spawnPos, Quaternion.identity);
-            enemy.name = isBat ? $"SmudgeBat_Wave" : $"InkCrawler_Wave";
+            enemy.name = enemyName;
 
             // Track death to auto-remove from alive list
             HealthSystem hp = enemy.GetComponent<HealthSystem>();
@@ -214,7 +271,7 @@ namespace Echoes.Painterly.Level3
             }
 
             _aliveEnemies.Add(enemy);
-            Debug.Log($"[Echoes] Spawned {(isBat ? "Bat" : "Crawler")} at {spawnPos}. Active enemies: {_aliveEnemies.Count}");
+            Debug.Log($"[Echoes] Spawned {enemyName} at {spawnPos}. Active enemies: {_aliveEnemies.Count}");
         }
 
         public void DissolveAllEnemies()
